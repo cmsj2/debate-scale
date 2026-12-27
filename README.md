@@ -32,7 +32,7 @@
 可选的浏览器测试在装有 Playwright 的环境运行。首次准备可使用以下命令。
 
 ```sh
-npm install --no-save --package-lock=false playwright@1.62.1
+npm install --no-save --package-lock=false playwright@1.56.1
 npx playwright install chromium
 node tests/offline.cjs
 ```

@@ -1,0 +1,35 @@
+name: 离线评定器回归
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, 'maintenance/**', 'candidate/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regression-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 检查 R1 与离线文件
+        run: node tests/r1.mjs
+      - name: 安装浏览器测试依赖
+        run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.56.1
+      - name: 离线触控与换档
+        run: |
+          export CHROMIUM_PATH="$(command -v google-chrome)"
+          test -x "$CHROMIUM_PATH"
+          node tests/offline.cjs
