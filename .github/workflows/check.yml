@@ -33,3 +33,8 @@ jobs:
           export CHROMIUM_PATH="$(command -v google-chrome)"
           test -x "$CHROMIUM_PATH"
           node tests/offline.cjs
+      - name: 多元宇宙单条、对照和阶段测试
+        run: |
+          for width in 320 360; do
+            node tests/multi-browser.mjs index.html "$(command -v google-chrome)" "$width"
+          done

@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=2.0">
-    <title>论战量级评定器 v2.5 · 第一批</title>
+    <title>论战量级评定器 v2.6 · 第二批 · 多元宇宙设定参考</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scrollbar-gutter: stable both-edges; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
             background: #0f0f14;
@@ -60,6 +61,66 @@
             transition: border-color 0.3s;
         }
         .input-wrapper:focus-within { border-color: #8b5cf6; }
+        .performance-input { align-items: flex-start; gap: .4rem; }
+        .performance-input textarea, #expandedPerfInput {
+            background: transparent;
+            color: #f1f5f9;
+            width: 100%;
+            min-width: 0;
+            border: 0;
+            resize: none;
+            font: inherit;
+            font-size: 1rem;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+        .performance-input textarea { flex: 1; min-height: 48px; padding: 12px 0; outline: none; }
+        .editor-button {
+            background: #252137;
+            color: #e9ddff;
+            border: 1px solid #5a477c;
+            border-radius: 9px;
+            min-height: 44px;
+            padding: .35rem .55rem;
+            font: inherit;
+            font-size: .85rem;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .editor-button:focus-visible, #expandedPerfInput:focus-visible {
+            outline: 2px solid #a78bfa;
+            outline-offset: -2px;
+        }
+        #performanceEditor {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: var(--editor-height, 100dvh);
+            max-width: none;
+            max-height: none;
+            margin: 0;
+            border: 0;
+            background: #1a1a24;
+            color: #f1f5f9;
+            padding: 1rem;
+        }
+        #performanceEditor[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: .75rem; }
+        #performanceEditor header { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+        #performanceEditor h2 { flex: 1; font-size: 1rem; }
+        #finishPerformanceEditor { background: #6136a4; }
+        #expandedPerfInput { padding: .75rem; border: 1px solid #4a3c63; border-radius: 12px; background: #0f0f14; }
+        #cityReference {
+            margin-block: .75rem;
+            width: 100%;
+            padding: .8rem;
+            border: 1px solid #645189;
+            border-radius: .8rem;
+            background: #221a33;
+            text-align: left;
+            overflow-wrap: anywhere;
+        }
+        #cityReference p { margin: .35rem 0; }
+        #cityReference details { margin-top: .35rem; }
         .input-wrapper input, .input-wrapper select {
             flex: 1;
             background: transparent;
@@ -119,6 +180,7 @@
             background: #0f0f14;
             border-radius: 18px;
             padding: 20px;
+            scroll-margin-block-start: 16px;
             border: 1px solid #2a2a3a;
             text-align: center;
             min-height: 80px;
@@ -195,7 +257,11 @@
         .pair-basis ul { padding-left: 1.3em; }
         #resultOneSecond:not(:empty) { width: 100%; text-align: left; }
         @media (min-width: 760px) {
-            .container:has(#performanceComparison[open]) { max-width: 960px; }
+            #performanceComparison[open] {
+                --comparison-width: min(960px, calc(100vw - 48px));
+                width: var(--comparison-width);
+                margin-inline-start: calc((100% - var(--comparison-width)) / 2);
+            }
             .pair-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
 
@@ -245,7 +311,7 @@
         input:focus, select:focus {
             outline: none;
         }
-        body:not(:has(input:focus))::selection {
+        body:not(:has(input:focus, textarea:focus))::selection {
             background: transparent;
         }
         .rule-basis { overflow-wrap: anywhere; }
@@ -254,36 +320,62 @@
         .rule-basis dl { display: grid; gap: .3rem; margin: .45rem 0; }
         .rule-basis dt { color: #aebcd0; }
         .rule-basis dd { margin: 0; }
+        #resultCard:has(.setting-proof) .result-tier {
+            font-size: clamp(1.1rem, 5.65vw, 2rem); text-wrap: balance;
+            word-break: keep-all; overflow-wrap: anywhere; line-height: 1.35;
+        }
+        .setting-proof { text-align: left; line-height: 1.55; color: #dce8f7; }
+        .setting-proof dl > div { display:grid; grid-template-columns: 6.4em minmax(0,1fr); gap:.6rem; padding:.22rem 0; border-bottom:1px solid #334258; }
+        .setting-proof dl > div:first-child dd { color:#fcd477; font-weight:700; }
+        .setting-proof blockquote { margin:.75rem 0; padding:.55rem .75rem; background:#15273a; border-left:3px solid #67d2bd; color:#b7f1e6; }
+        .setting-proof p { margin:.45rem 0; }
+        .setting-proof[data-multiverse] dl > div { grid-template-columns:6.2em minmax(0,1fr); gap:.35rem; }
+        .setting-proof[data-multiverse] dl > div:has([data-comparison-field="setting-quantity"]) { display:none; }
+        .setting-proof[data-multiverse] dl > div:has([data-comparison-field="setting-rank"]) { grid-template-columns:1fr; }
+        .setting-proof[data-multiverse] dl > div:has([data-comparison-field="setting-rank"]) dt { display:none; }
+        .setting-proof[data-multiverse] [data-comparison-field="setting-rank"] { font-size:1.05em; }
+        .setting-proof dd, .setting-proof blockquote { overflow-wrap:anywhere; }
+        .setting-proof [data-comparison-field="outer"], .setting-proof [data-comparison-field="inner"] { color:#b7f1e6; font-weight:600; }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>论战量级评定器</h1>
-        <p class="subtitle">基于《论战量级表·第三版》</p>
+        <p class="subtitle">v2.6 · 第二批 · 多元宇宙设定参考<br>基于《论战量级表·第三版》</p>
 
         <!-- 破坏表现输入 -->
         <div id="panelPerformance">
             <div class="input-group">
                 <label for="perfInput">输入原文破坏表现</label>
-                <div class="input-wrapper">
-                    <input type="text" id="perfInput" enterkeyhint="go" placeholder="输入破坏表现" autocomplete="off">
+                <div class="input-wrapper performance-input">
+                    <textarea id="perfInput" rows="1" enterkeyhint="go" placeholder="输入破坏表现" autocomplete="off"></textarea>
+                    <button type="button" class="editor-button" id="openPerformanceEditor" aria-haspopup="dialog">全屏</button>
                 </div>
                 <div class="suggestions-box" id="suggestionsBox"></div>
                 <div class="perf-selected-indicator" id="perfSelectedIndicator"></div>
             </div>
         </div>
+        <dialog id="performanceEditor" aria-labelledby="performanceEditorTitle">
+            <header>
+                <h2 id="performanceEditorTitle">全屏编辑原文</h2>
+                <button type="button" class="editor-button" id="cancelPerformanceEditor">取消</button>
+                <button type="button" class="editor-button" id="finishPerformanceEditor">完成</button>
+            </header>
+            <textarea id="expandedPerfInput" aria-label="全屏编辑原文" autocomplete="off"></textarea>
+        </dialog>
 
 
         <button class="btn-evaluate" id="btnEvaluate">开始评定</button>
 
-        <div class="result-card" id="resultCard">
-            <div class="result-label">评定结果</div>
+        <section class="result-card" id="resultCard" tabindex="-1" aria-labelledby="resultCardLabel">
+            <div class="result-label" id="resultCardLabel">评定结果</div>
             <div class="result-tier" id="resultTier">--</div>
-            <div class="result-sub" id="resultSub">请输入数据并点击评定</div>
+            <div class="result-sub" id="resultSub" role="status">请输入数据并点击评定</div>
             <div class="result-timeline" id="resultTimeline"></div>
             <div class="result-timeline" id="resultEnding"></div>
             <div class="result-source" id="resultSource"></div>
             <div class="result-joules" id="resultJoules"></div>
+            <section id="cityReference" aria-label="城市表内参考" hidden></section>
             <section id="resultMetrics" class="combat-metrics" aria-label="攻速与能量统计"></section>
             <section id="resultOneSecond" class="combat-metrics" aria-label="1 秒输出"></section>
             <div class="result-range" id="resultRange"></div>
@@ -308,7 +400,7 @@
                 <summary>详细依据 · 规则来源</summary>
                 <div id="singleRulesBody"></div>
             </details>
-        </div>
+        </section>
 
         <details id="performanceComparison" class="performance-pair">
             <summary>表现对照</summary>
@@ -430,6 +522,10 @@
         .modal-body {
             padding: 16px;
             overflow-y: auto;
+            overscroll-behavior-y: contain;
+            color-scheme: dark;
+            scrollbar-color: #716389 #161620;
+            min-height: 0;
             flex: 1;
         }
         .tier-item {
@@ -478,7 +574,7 @@
         .details-toggle.visible { display: inline-block; }
         .result-details {
             margin-top: 10px; padding: 12px; background: #0f0f14; border: 1px solid #2a2a3a;
-            border-radius: 10px; font-size: 0.75rem; color: #9ca3af; line-height: 1.7; text-align: left;
+            border-radius: 10px; font-size: 0.75rem; color: #9ca3af; line-height: 1.7; text-align: left; width: 100%;
         }
         .result-details b { color: #c084fc; }
         .result-details ul { margin: 4px 0 8px 18px; padding: 0; }
@@ -488,9 +584,13 @@
         }
         .assessment-parameters dl { margin: 4px 0 0; }
         .assessment-parameters dl > div {
-            display: grid; grid-template-columns: 4.5em minmax(0, 1fr); gap: 6px; padding: 3px 0;
+            display: grid; grid-template-columns: min(7em, 40%) minmax(0, 1fr); gap: 6px; padding: 3px 0;
         }
-        .assessment-parameters dd { margin: 0; overflow-wrap: anywhere; }
+        .assessment-parameters dt, .assessment-parameters dd { overflow-wrap: anywhere; }
+        @media (max-width: 420px) {
+            .assessment-parameters dl > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+        }
+        .assessment-parameters dd { margin: 0; }
         .assessment-parameters small { display: inline-block; margin-left: 4px; color: #a5b4fc; font-size: 0.7rem; }
         .assessment-parameters p { margin: 5px 0; }
         .assessment-scenario { margin: 8px 0 0; padding-top: 6px; border-top: 1px solid #343448; }
@@ -1122,17 +1222,7 @@
         };
         const MAG_ALT = MAGNITUDE_WORDS.join('|');
         // 检查完整单位。除号或单位乘积紧跟焦耳时，该数值属于复合量。
-        const JOULE_UNIT = String.raw`(?:焦耳|[Jj]\b)(?!\s*(?:[)）]\s*)*[/／∕⁄]|\s*[·⋅・*×]\s*(?:\(|[A-Za-z千公克米秒开摄])|\s*(?:每\s*(?:千克|公斤|克|吨|开尔文|摄氏度|kg|g|K|°C)|(?:kg|g|t|K|°C|千克|公斤|克|吨|开尔文|摄氏度)\s*(?:\^\s*)?[⁻−-]\s*[⁰¹²³⁴⁵⁶⁷⁸⁹\d]))`;
-
-        function magnitudeToNumber(numStr, magWord) {
-            const base = parseFloat(numStr);
-            if (isNaN(base)) return NaN;
-            return base * (magWord ? (MAGNITUDE_MAP[magWord] || 1) : 1);
-        }
-
-
-
-
+        const JOULE_UNIT = String.raw`(?:焦耳|[Jj]\b)(?!\s*(?:[)）]\s*)*[/／∕⁄]|\s*[·⋅・*×]\s*(?:\(|[A-Za-z千公克米秒开摄])|\s*(?:每\s*(?:千克|公斤|克|吨|开尔文|摄氏度|kg|g|K|°C|秒|分钟|小时|米|平方米|立方米)|(?:kg|g|t|K|°C|千克|公斤|克|吨|开尔文|摄氏度)\s*(?:\^\s*)?[⁻−-]\s*[⁰¹²³⁴⁵⁶⁷⁸⁹\d]))`;
 
         const TNT_JOULES_PER_TON = 4.184e9;
         const MODEL_LIMITS = {
@@ -1321,57 +1411,184 @@
                 message: `已识别「${target}」，但缺少${parameterName}，无法评定` } };
         }
 
-        const TNT_UNIT = String.raw`吨\s*(?:TNT(?:当量)?|当量)`;
+        const TNT_UNIT = String.raw`吨\s*(?:TNT(?:\s*当量)?|当量)(?![a-zA-Z]|\s*(?:当量|[/／∕⁄·⋅*×]|每(?:千克|公斤|秒)|kg\s*[⁻−^-]))`;
         const ENERGY_UNITS = String.raw`(?:${JOULE_UNIT}|${TNT_UNIT})`;
-        const DIRECT_TIMES_TEN = /\s*[×xX*]\s*10\s*\^\s*/;
-        const DIRECT_EXPONENT = String.raw`(?:[eE]|\s+[eE](?=\s*[\d.+^−-])|\s*\^|${DIRECT_TIMES_TEN.source})`;
-        // 吞入畸形写法，再校验完整词；不能把错误小数、指数或负号的尾部当作第二个数。
-        const DIRECT_SCIENTIFIC = String.raw`(?:[+−-]\s*)?[\d.]+${DIRECT_EXPONENT}(?:[A-Za-z_]|\s*[\d.+^×*/−-])*`;
-        const DIRECT_DECIMAL = String.raw`(?:[+−-]\s*)?[\d.]+(?:[,，][\d.]+)*`;
-        const DIRECT_QUANTITY = new RegExp(String.raw`(?:([+-]?(?:Infinity|∞|无穷大|无限大))|(${DIRECT_SCIENTIFIC})|(${DIRECT_DECIMAL}))\s*(${MAG_ALT})?\s*(${ENERGY_UNITS})`, 'gi');
-        const ENERGY_LIMIT_PREFIX = /(?:至少|不低于|不小于|超过|大于|最低|至多|最多|不超过|不高于|不大于|小于|低于|最高)\s*$/;
-        const ENERGY_LIMIT_SUFFIX = /^\s*(?:以上|以下|以内|起步|至\s*\d|到\s*\d|[-–—~～]\s*\d)/;
-        const ENERGY_INTERVAL_LEFT = /\d\s*(?:焦耳|J|吨\s*(?:TNT(?:当量)?|当量))?\s*(?:至|到|[-–—~～])\s*$/i;
+        const ENERGY_END = new RegExp(String.raw`(\s*${ENERGY_UNITS})$`, 'i');
+        const LIMIT_WORDS = '至少|不少于|不低于|不小于|超过|大于|多于|高于|最低|至多|最多|不超过|不多于|不高于|不大于|小于|低于|少于|不到|不足|最高|[<>≤≥]=?';
+        const LIMIT_START = new RegExp(String.raw`^(恰好|正好|${LIMIT_WORDS})\s*`);
+        const LIMIT_PREFIX = new RegExp(String.raw`(?:恰好|正好|${LIMIT_WORDS})\s*$`);
+        const LIMIT_SUFFIX = /^\s*(?:以上|以下|以内|起步)/;
+        const NUMBER_MAGNITUDE = new RegExp(String.raw`^(.*?\d)\s*(${MAG_ALT})$`);
+        const DECIMAL_BODY = String.raw`(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)`;
+        const NUMBER_FORM = new RegExp(String.raw`^(${DECIMAL_BODY})(?:[eE]([+-]?\d+)|\s*[×xX*]\s*10\s*\^\s*([+-]?\d+))?$`);
+        // 全角数字及标点等长映射，保留原始片段的位置。复合单位中的上标单独识别。
+        function numericWidth(text) {
+            return text.replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xfee0)).replace(/−/g,'-');
+        }
+
+        // 校验整词后才去千分位。温度等字段可接收有符号值，正值约束在调用处执行。
+        function scalarReading(raw) {
+            let word = numericWidth(raw).trim();
+            const negative = /^[-负]/.test(word);
+            word = word.replace(/^[+负-]/,'');
+            if (/^(?:Infinity|∞|无穷大|无限大)$/i.test(word)) return {error:'overflow'};
+            let magnitude = '', numeric, nonzero;
+            if (/^[零〇一二两三四五六七八九十百千万亿]+$/.test(word)) {
+                numeric = parseMeasurementNumber(word.replace(/〇/g,'零'));
+                if (numeric === null) return {error:'syntax'};
+                nonzero = numeric !== 0;
+            } else {
+                const scale = word.match(NUMBER_MAGNITUDE);
+                if (scale) {word = scale[1]; magnitude = scale[2];}
+                const form = word.match(NUMBER_FORM);
+                const power = word.match(/^10\s*\^\s*([+-]?\d+)$/);
+                if (!form && !power) return {error:word.includes(',') ? 'group' : 'syntax'};
+                const coefficient = power ? '1' : form[1].replace(/,/g,'');
+                const exponent = power?.[1] ?? form[2] ?? form[3];
+                nonzero = /[1-9]/.test(coefficient);
+                numeric = Number(coefficient+(exponent == null ? '' : 'e'+exponent));
+            }
+            const scale = MAGNITUDE_MAP[magnitude] ?? 1;
+            const value = (negative ? -numeric : numeric)*scale;
+            if (!Number.isFinite(value)) return {error:'overflow'};
+            if (nonzero && value === 0) return {error:'underflow'};
+            return {value,scale,magnitude,raw:raw.trim().slice(0,magnitude ? -magnitude.length : undefined).trim()};
+        }
+
+        // 先找到单位，再向左取整个候选词，包括畸形小数、指数及错误分组。
+        // 分隔叙述的逗号不属于数字。单位和符号由后续字段分别校验。
+        function quantityTail(prefix, allowBounds = false) {
+            const normalized = numericWidth(prefix);
+            const fragment = normalized.match(/[+负\d.零〇一二两三四五六七八九十百千万亿兆∞无-][\dA-Za-z_+\.×*^/÷∕⁄±∓⁺⁻⁰¹²³⁴⁵⁶⁷⁸⁹\s,负零〇一二两三四五六七八九十百千万亿兆∞无穷限大点分之~–—至到-]*$/);
+            if (!fragment) {
+                const special = prefix.match(/[+-]?Infinity\s*$/i);
+                return special ? special[0] : '';
+            }
+            let start = fragment.index;
+            const before = normalized.slice(0,start);
+            if (allowBounds) start -= (before.match(LIMIT_PREFIX)?.[0].length ?? 0);
+            return prefix.slice(start).trimStart();
+        }
+
+        function splitLimits(raw) {
+            let text = numericWidth(raw).trim();
+            const head = text.match(LIMIT_START);
+            if (head) text = text.slice(head[0].length);
+            const suffix = text.match(/\s*(以上|以下|以内|起步)$/);
+            if (suffix) text = text.slice(0,suffix.index);
+            if (head && suffix) return null;
+            const parts = text.split(/(?:至|到|[~–—]|(?<=[\d零〇一二两三四五六七八九十百千万亿耳JjTt量])\s*-)/);
+            const limit = head?.[1] ?? suffix?.[1] ?? '';
+            if (parts.length > 2 || parts.length === 2 && limit || parts.some(part=>!part.trim())) return null;
+            return {limit,parts:parts.map(part=>part.trim())};
+        }
+
+        function makeBounds(numbers, limit) {
+            const [a,b] = numbers;
+            if (numbers.length > 1) return b > a ? {min:a,max:b} : null;
+            if (/^(?:至少|不少于|不低于|不小于|最低|以上|起步|≥|>=)$/.test(limit)) return {min:a,max:null};
+            if (/^(?:至多|最多|不超过|不多于|不高于|不大于|最高|以下|以内|≤|<=)$/.test(limit)) return {min:0,max:a};
+            // 严格不等号不收窄为闭区间，原条件留待确认。
+            return /^(?:恰好|正好)?$/.test(limit) ? metricPoint(a) : null;
+        }
+
+        function energyReading(raw) {
+            const split = splitLimits(raw);
+            if (!split) return {error:'bounds'};
+            const {limit,parts} = split;
+            const units = parts.map(part=>part.match(ENERGY_END)?.[0].trim());
+            if (!units.at(-1)) return {error:'unit'};
+            const tnt = /^吨/.test(units.at(-1));
+            if (units[0] && tnt !== /^吨/.test(units[0])) return {error:'bounds'};
+            const points = parts.map((part,i)=>{
+                const word = units[i] ? part.slice(0,-units[i].length).trim() : part;
+                const reading = scalarReading(word);
+                if (reading.error) return reading;
+                if (!(reading.value > 0)) return {error:'positive'};
+                const joules = reading.value * (tnt ? TNT_JOULES_PER_TON : 1);
+                if (!Number.isFinite(joules)) return {error:'conversion'};
+                return {...reading,joules,unit:units[i] ?? units.at(-1)};
+            });
+            const invalid = points.find(p=>p.error);
+            if (invalid) return invalid;
+            if (!units[0] && points[0].scale !== points[1].scale) return {error:'bounds'};
+            const bounds = makeBounds(points.map(p=>p.joules),limit);
+            if (!bounds) return {error:'bounds'};
+            return {bounds,points,tnt,source:raw.trim()};
+        }
+
+        function numberProblem(error) {
+            return ({group:'千位分隔符后的每组须为三位数字',overflow:'原数超出可计算范围（溢出）',
+                underflow:'非零数值小于可表示范围（下溢）',conversion:'换算后超出可计算范围（溢出）',
+                positive:'数值必须大于零',bounds:'请核对区间顺序、上下限和两端单位',unit:'请补充独立的能量单位'})[error] ??
+                '请核对数值、正负号、小数点和指数写法';
+        }
+
+        function conversionLine(reading) {
+            if (!reading?.bounds) return '';
+            const factor = reading.tnt ? '1 吨 TNT = 4.184 × 10^9 J' :
+                reading.points.some(p=>p.magnitude) ? '按原文数量级换算为焦耳' : '焦耳原值';
+            return reading.source+' · '+factor+' → '+formatMetricBounds(reading.bounds,'J');
+        }
 
         function matchDirectEnergy(text) {
-            let invalid;
-            for (const m of text.matchAll(DIRECT_QUANTITY)) {
-                const [source,infinite,scientific,decimal,magnitude,unit] = m;
-                const before = text.slice(0,m.index);
-                if (ENERGY_LIMIT_PREFIX.test(before) || ENERGY_INTERVAL_LEFT.test(before) ||
-                    ENERGY_LIMIT_SUFFIX.test(text.slice(m.index+source.length)) || /\d\s*$/.test(before) && /^-\s*\d/.test(decimal ?? '')) {
-                    return {warning:{code:'energy_bounds_pending',
-                        message:'原文给出能量区间或单侧限值。请确认实际单点能量，区间端点暂不用于落档或实绩汇总。'}};
+            const limits = numericWidth(text).match(new RegExp(String.raw`(?:${LIMIT_WORDS})\s*[+负\d.零〇一二两三四五六七八九十百千万亿-][\d.,eE×Xx*^\s+零〇一二两三四五六七八九十百千万亿-]*(?=${ENERGY_UNITS}|且|并且|同时)`,'gi'));
+            const normalizedText = numericWidth(text);
+            const suffixes = [...normalizedText.matchAll(new RegExp(ENERGY_UNITS,'gi'))]
+                .filter(unit=>LIMIT_SUFFIX.test(normalizedText.slice(unit.index+unit[0].length)));
+            if ((limits?.length ?? 0)+suffixes.length > 1 && new RegExp(ENERGY_UNITS,'i').test(normalizedText))
+                return {warning:{code:'energy_bounds_pending',message:'原文同时给出多项能量界限，请确认上下限是否相容并采用同一单位写出区间。'}};
+            for (const clause of metricClauses(text)) {
+                const normalized = numericWidth(clause);
+                const units = [...normalized.matchAll(new RegExp(ENERGY_UNITS,'gi'))];
+                for (const [i,unit] of units.entries()) {
+                    const head = quantityTail(clause.slice(0,unit.index),true);
+                    if (!head) continue;
+                    const left = normalized.slice(0,unit.index-head.length);
+                    if (/(?:[\d耳Jj量]\s*[至到]|[~–—])\s*$/.test(left) || LIMIT_PREFIX.test(left) ||
+                        /(?:至少|不少于|不低于|至多|不超过|最多)\s*$/.test(left))
+                        return {warning:{code:'energy_bounds_pending',message:'请核对区间两端的完整数值、单位和方向。'}};
+                    let end = unit.index + unit[0].length;
+                    const after = normalized.slice(end);
+                    if (/^\s*(?:[±∓]|\+\s*\/\s*-)/.test(after))
+                        return {warning:{code:'energy_bounds_pending',message:'请确认能量误差范围，并给出上下限。'}};
+                    if (/^\s*(?:至|到|[~–—-])\s*[+负\d.一二两三四五六七八九十百千万亿-]/.test(after)) {
+                        const next = units[i+1];
+                        if (!next) return {warning:{code:'energy_bounds_pending',message:'请确认区间另一端的单位和数值。'}};
+                        end = next.index + next[0].length;
+                    }
+                    end += normalized.slice(end).match(LIMIT_SUFFIX)?.[0].length ?? 0;
+                    const source = clause.slice(unit.index-head.length,end);
+                    const reading = energyReading(source);
+                    const {bounds,tnt,points,error} = reading;
+                    if (['overflow','underflow','conversion'].includes(error)) {
+                        const warning = outOfRangeWarning(source);
+                        warning.message += '。'+numberProblem(error)+'。';
+                        return {warning:/[eE×xX*^]/.test(source) ? {...warning,code:'no_match',status:'out_of_range'} : warning};
+                    }
+                    if (error === 'bounds' || bounds && !metricExact(bounds)) {
+                        return {warning:{code:'energy_bounds_pending',bounds,source,
+                            message:bounds ? '原文明示'+(bounds.max === null ? '下限' : bounds.min === 0 ? '上限' : '区间')+
+                                ' · '+formatMetricBounds(bounds,'J')+'。未给出确定能量，不作单点落档。' :
+                                '能量范围待确认。'+numberProblem(error)+'。',conversion:conversionLine(reading)}};
+                    }
+                    if (error) return {warning:{code:error === 'group' ? 'invalid_grouped_energy' : 'no_match',
+                        status:'invalid_energy',message:'未能识别输入内容。能量无效，'+numberProblem(error)+'。'}};
+                    const p = points[0];
+                    const valueLabel = source.replace(/^(?:恰好|正好)\s*/,'').trim().slice(0,p.raw.length);
+                    const {energy,run} = directInputDetails(source,valueLabel,p.magnitude+(tnt ? '吨TNT当量' : p.unit),
+                        p.scale*(tnt ? TNT_JOULES_PER_TON : 1),tnt ? {tons:p.value} : {joules:p.value});
+                    return {
+                        energy,range:[energy,energy],calculationDetails:{runs:[run],rangeMethod:'point'},
+                        desc:tnt ? source : '输入能量 '+source,
+                        action:'直接输入',target:source,modelId:'direct_input',physicalModel:tnt ? '单位换算（吨TNT当量）' : '单位换算（焦耳）',
+                        assumptions:tnt ? ['1吨TNT当量 = 4.184×10⁹ J（标准换算值）'] : [],
+                        limitations:[tnt ? '结果精度完全依赖输入数值本身的准确性' : '结果精度完全依赖输入数值本身的准确性，未做任何实体识别或物理建模'],
+                        confidenceReasons:[tnt ? '数值直接来自用户输入，仅做标准单位换算' : '数值直接来自用户输入，无需实体识别或假设'],
+                    };
                 }
-                const tnt = /^吨/.test(unit);
-                if (infinite) return {warning:outOfRangeWarning(source)};
-                if (decimal && /[,，]/.test(decimal) && !/^[+−-]?\d{1,3}(?:[,，]\d{3})+(?:\.\d+)?$/.test(decimal)) {
-                    invalid ??= {code:'invalid_grouped_energy',message:'请确认能量数值。千位分隔符后的每组须为三位数字，能量须大于零。'};
-                    continue;
-                }
-                const normalized = (scientific ?? decimal).replace(/−/g,'-')
-                    .replace(/^([+-]?)10\s*\^\s*/, '$11e').replace(DIRECT_TIMES_TEN,'e').replace(/[,，]/g,'');
-                if (scientific && magnitude || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(normalized)) continue;
-                const numeric = Number(normalized);
-                const factor = (MAGNITUDE_MAP[magnitude] ?? 1) * (tnt ? TNT_JOULES_PER_TON : 1);
-                const value = numeric * (MAGNITUDE_MAP[magnitude] ?? 1);
-                if (numeric === Infinity || value === Infinity || value*TNT_JOULES_PER_TON === Infinity && tnt ||
-                    numeric === 0 && scientific && /[1-9]/.test(normalized.split(/e/i)[0])) {
-                    const warning = outOfRangeWarning(source);
-                    return {warning:scientific ? {...warning,code:'no_match',status:'out_of_range'} : warning};
-                }
-                if (!(value > 0)) continue;
-                const {energy,run} = directInputDetails(source,scientific ?? decimal,(magnitude ?? '')+(tnt ? '吨TNT当量' : unit),
-                    factor,tnt ? {tons:value} : {joules:value});
-                return {
-                    energy, calculationDetails:{runs:[run]}, desc:tnt ? source : '输入能量 '+source,
-                    action:'直接输入',target:source,modelId:'direct_input',physicalModel:tnt ? '单位换算（吨TNT当量）' : '单位换算（焦耳）',
-                    assumptions:tnt ? ['1吨TNT当量 = 4.184×10⁹ J（标准换算值）'] : [],
-                    limitations:[tnt ? '结果精度完全依赖输入数值本身的准确性' : '结果精度完全依赖输入数值本身的准确性，未做任何实体识别或物理建模'],
-                    confidenceReasons:[tnt ? '数值直接来自用户输入，仅做标准单位换算' : '数值直接来自用户输入，无需实体识别或假设'],
-                };
             }
-            return invalid ? {warning:invalid} : null;
+            return null;
         }
 
         const CELESTIAL_SCALE_FIELD = /质量|直径|半径/g;
@@ -1611,61 +1828,221 @@
             };
         }
 
-        // 5) 质量湮灭："湮灭1吨物质"、"1000kg质量消失"
-        function matchAnnihilation(text) {
-            if (!/(湮灭|消失|归零|完全蒸发)/.test(text)) return null;
-            const kgMatch = text.match(new RegExp(`([\\d.]+)\\s*(${MAG_ALT})?\\s*(千克|kg|公斤)`));
-            const kilograms = kgMatch && magnitudeToNumber(kgMatch[1], kgMatch[2]) > 0;
-            const m = kilograms ? kgMatch : text.match(new RegExp(`([\\d.]+)\\s*(${MAG_ALT})?\\s*(吨)(?!TNT|tnt)`));
-            if (m) {
-                const mass = magnitudeToNumber(m[1], m[2]) * (kilograms ? 1 : 1000);
-                if (!(mass > 0)) return null;
-                const { energy, run } = trackModel('mass_annihilation', { mass }, [
-                    parameter('原始质量', m[0], '', 'explicit'),
-                    parameter('实际质量', mass, 'kg', kilograms ? 'explicit' : 'calculation'),
-                ]);
-                return {
-                    energy, calculationDetails: { runs: [run] }, desc: `🤖 自动识别：湮灭${m[0]}质量`,
-                    action: '湮灭', target: `${m[0]}质量`, modelId: 'mass_annihilation', physicalModel: '质能方程 E=mc²',
-                    assumptions: ['假设文本中的数值即为被湮灭物质的静止质量', '假设100%质能转换效率，无副产物或损耗'],
-                    limitations: ['现实中尚无已知机制能达到100%质能转换效率，此为理论上限'],
-                    confidenceReasons: ['质量数值直接来自文本显式给出，公式为精确物理定律 E=mc²'],
-                };
+        // 5–6) 质量与速率共用整词校验，分别换算到 kg 与 m/s。
+        const MASS_SYMBOL = /千克|公斤|kg(?![a-z])|吨(?!\s*(?:TNT|当量))|克|(?<![a-z])[gt](?![a-z])/gi;
+        const SPEED_SYMBOL = /(?:k?m\s*\/\s*s(?![a-z])|(?:千米|公里|米)每秒)/gi;
+
+        function motionField(text, pattern, label) {
+            const readings = [];
+            const fail = reason=>({warning:{code:'missing_model_input',target:label,
+                message:label+'无效或待确认。'+reason+'。'}});
+            for (const clause of metricClauses(text)) {
+                const normalized = numericWidth(clause);
+                for (const match of normalized.matchAll(pattern)) {
+                    // 两个有独立单位的参数可以只用空白相隔，保留后一个数值的完整符号和分组。
+                    const prior = pattern === MASS_SYMBOL ? /^.*m\s*\/\s*s\s+/i : /^.*(?:kg|[gt])\s+/i;
+                    const offset = normalized.slice(0,match.index).match(prior)?.[0].length ?? 0;
+                    const raw = quantityTail(clause.slice(offset,match.index),true);
+                    if (!raw) continue;
+                    const tail = normalized.slice(match.index+match[0].length);
+                    if (/^\s*(?:[/·⋅*×^]|[²³⁻]|(?:以上|以下|以内|至|到|[~–—-])\s*\d*)/.test(tail)) {
+                        return fail('请给出一个独立、确定的'+label+'及其单位');
+                    }
+                    const reading = scalarReading(raw);
+                    if (!(reading.value > 0)) return fail(numberProblem(reading.error ?? 'positive'));
+                    const unit = normalizeModelUnit(match[0]);
+                    const factor = pattern === MASS_SYMBOL ? massInKg(1,unit) : /^(?:km|千米|公里)/.test(unit) ? 1000 : 1;
+                    const value = reading.value * factor;
+                    if (!Number.isFinite(value) || !value) return fail(numberProblem(value ? 'conversion' : 'underflow'));
+                    readings.push({value,factor,source:clause.slice(match.index-raw.length,match.index+match[0].length)});
+                }
             }
-            return null;
+            if (readings.some(item=>item.value !== readings[0].value)) return fail('原文给出相互冲突的'+label);
+            return readings[0];
         }
 
-        // 6) 动能："1000kg物体以50km/s的速度撞击"
-        function matchKinetic(text) {
-            let vm = text.match(/([\d.]+)\s*(km\/s|千米每秒)/);
-            let vMps, vLabel;
-            if (vm) { vMps = parseFloat(vm[1]) * 1000; vLabel = vm[0]; }
-            else {
-                vm = text.match(/([\d.]+)\s*(m\/s|米每秒)/);
-                if (vm) { vMps = parseFloat(vm[1]); vLabel = vm[0]; }
+        // 仅给已经选定的事件绑定角色。速度或天体名称本身都不能触发改道。
+        const IMPACT_VERB = /(?:撞击|碰撞|撞向|撞上)(?!体|物质量|速度|速率|相对速度|能量|动能|当量|输出|前|后|时|过程|参数|的?能量)/;
+        const CONVERSION_VERB = /(?:转化|转变|转换|转)成(?:了)?能量|(?:转化|转换|转)为(?:了)?能量|质能转(?:换|化)|湮灭/;
+        const BODY_WORD = new RegExp(Object.keys(CELESTIAL_NAMES).join('|'),'g');
+        const PART_SCOPE = /部分|一部[份分]|局部|其中|碎片|碎块|残[骸片]|表面|地壳|表层|地表|百分之|[%％]|分之|一半|半颗|少量|一块|一小块/;
+        function physicalAction(line) {
+            if (IMPACT_VERB.test(line)) return 'impact';
+            if (CONVERSION_VERB.test(line) && !/太阳系|太阳[与和及]八大行星/.test(line)) return 'conversion';
+            return '';
+        }
+
+        function scopedMass(label, fields, name, allowCatalog) {
+            const field = motionField(fields,MASS_SYMBOL,label);
+            if (field) return field;
+            // 明示了覆盖或倍率但读不到合法单位时，绝不退回天体的标准质量。
+            if (/质量\s*(?:为|是|约|[:：=]|[+\d.负-])|(?:倍|倍于).{0,3}(?:质量|地球|月球|太阳)|\b(?:kg|g|t)\b/i.test(fields))
+                return {warning:{code:'missing_model_input',target:label,message:label+'无效，请确认正质量和质量单位。'}};
+            if (allowCatalog && name) return {value:CELESTIAL[CELESTIAL_NAMES[name]].mass,source:'对象库 · '+name,knowledge:true};
+        }
+
+        function impactRoles(text) {
+            const verb = text.match(IMPACT_VERB);
+            const left = text.slice(0,verb.index);
+            const right = text.slice(verb.index+verb[0].length);
+            const parts = metricClauses(left);
+            const passive = parts.at(-1)?.match(/(.+?)被(.+)$/);
+            if (passive) parts[parts.length-1] = passive[2];
+            const targetText = passive?.[1] ?? metricClauses(right).filter(s=>!/^(?:撞击|碰撞|相对)?速度/.test(s))[0] ?? '';
+            const target = targetText.match(BODY_WORD)?.[0] ?? targetText.match(/靶物|靶子|靶标|目标|墙体|建筑物|物体|行星|小行星|卫星|陨石/)?.[0] ??
+                (targetText.replace(/^了/,'').split(/(?:实测|等效|实际|的?速度|攻击持续)/)[0].trim().slice(0,36) || '未注明受击目标');
+            const speedName = /(?:撞击|碰撞)(?:相对)?速[度率]|相对(?:撞击)?速[度率]/;
+            const targetField = /^(?:受击(?:目标|体)?|靶物|目标|被撞(?:击)?(?:目标|体))/;
+            const belongsToTarget = s=>targetField.test(s) || s.startsWith(target) && /^(?:的)?(?:质量|直径|半径|速[度率])/.test(s.slice(target.length));
+            const tail = metricClauses(right).filter(s=>!belongsToTarget(s));
+            const relative = metricClauses(text).filter(s=>speedName.test(s) && !targetField.test(s));
+            const inOtherFrame = s=>/相对|参考系|参照系|静止系|地面系/.test(s) && !speedName.test(s) &&
+                !(s.includes('相对'+target) || s.includes('相对于'+target) || /相对(?:于)?(?:目标|靶物|受击目标)/.test(s));
+            const otherMotion = s=>!IMPACT_VERB.test(s) && s.startsWith(target) && /(?:以|速度|运动)/.test(s) && /(?:m\s*\/\s*s|米每秒)/i.test(s);
+            const front = parts.filter((s,i)=>!belongsToTarget(s) && (!inOtherFrame(s) && !otherMotion(s) || i===parts.length-1));
+            const background = /^(?:另一|其他|另外|此前|先前|原先|曾经|之前|原本|起初|参照|假定|理论|对照|背景|环境|建筑|材料|储存|消耗|受影响)/;
+            const active = front.filter((s,i)=>i===front.length-1 || !background.test(s) &&
+                (/撞击体|撞击物|来袭物体|速[度率]|质量/.test(s) || /(?:m\s*\/\s*s|米每秒|kg|千克|公斤|吨)/i.test(s)));
+            const subject = active.join('，').replace(/相对(?:于)?(?:太阳系|地球|月球|太阳|靶物|目标|地面|受击目标)|[在从于](?:地球|月球|太阳)(?:上|附近|表面)?/g,'');
+            const firstName = subject.match(BODY_WORD)?.[0];
+            const post = tail.filter(s=>/^(?:撞击体|撞击物|来袭物体|该物体)(?:(?:的)?质量|[为是])/.test(s) ||
+                firstName && s.startsWith(firstName) && /^的?质量/.test(s.slice(firstName.length)));
+            const before = [...active,...post].join('，');
+            const bodyText = [subject,...post].join('，');
+            const names = [...new Set(bodyText.match(BODY_WORD) ?? [])];
+            const partial = PART_SCOPE.test(bodyText) || /(?:上的|中的|的)(?:物体|石块|岩石|卫星|飞船|物质)/.test(bodyText);
+            const name = names[0];
+            const body = name && !partial ? name : (partial && name ? name+'的局部物质' :
+                bodyText.match(/小行星|陨石|飞船|物体|石块|卫星|行星|彗星/)?.[0] ?? '物体');
+            const role = {kind:'impact',body,target,action:'撞击'};
+            const fail = message=>({...role,warning:{code:'missing_model_input',target:'动能撞击',message}});
+            const frames = metricClauses(text).filter(s=>inOtherFrame(s) || otherMotion(s));
+            if (frames.length && !relative.length)
+                return fail('参考系或相对运动关系不明，请给出撞击体相对受击目标的撞击速度口径。');
+            if (names.length>1 || /(?:和|与|同|跟|及|、|分别|两颗|两个).{1,20}(?:相撞|碰撞|撞击)/.test((parts.at(-1) ?? '')+verb[0]) ||
+                IMPACT_VERB.test(right)) return fail('撞击体与受击目标指代不清，请分别标明撞击体、受击目标及相对速度。');
+            const mass = scopedMass('撞击体质量',before,name,!partial);
+            if (tail.some(s=>s!==targetText && /^质量\s*(?:为|是|[:：=]|[+\d.负-])/.test(s)))
+                return fail('撞击后的质量归属不清，请注明撞击体质量或受击目标质量。');
+            const speeds = active.concat(tail.filter(s=>speedName.test(s) || /^(?:以|速[度率])/.test(s)))
+                .filter(s=>(!inOtherFrame(s) && !otherMotion(s)) || !relative.length);
+            const speed = motionField(speeds.join('，'),SPEED_SYMBOL,'撞击速度');
+            return {...role,mass,speed,velocitySource:speed?.source ? (relative.length ? '原文相对或撞击速度 · ' : '原文 · ')+speed.source : ''};
+        }
+
+        function conversionRoles(text) {
+            const clauses = metricClauses(text);
+            const actionText = clauses.filter(s=>CONVERSION_VERB.test(s)).join('，');
+            const part = PART_SCOPE.test(actionText) || clauses.some(s=>/转化|转了|实际|仅有/.test(s) && PART_SCOPE.test(s));
+            const whole = !part && /(?:地球|月球|月亮|火星|金星|木星|土星|参宿四|太阳)\s*(?:全部|完全)(?:被)?转|完全湮灭|整颗|整粒|整个|整体|全体|全部(?:的)?(?:物质|质量)|(?:物质|质量)(?:都|全部|全数|完全)|所有(?:的)?(?:物质|质量)|100[%％]/.test(actionText);
+            const names = [...new Set(actionText.match(BODY_WORD) ?? [])];
+            const origin = /其中|该天体/.test(actionText) ? [...new Set(text.match(BODY_WORD) ?? [])] : [];
+            const body = names[0] ?? (origin.length===1 ? origin[0] : '物质');
+            const action = /湮灭/.test(actionText) ? '湮灭' : '质能转化';
+            // 限定为转化动词直接支配的质量，排除同句背景对象和另句给出的天体总质量。
+            const fields = clauses.filter(s=>CONVERSION_VERB.test(s) || /(?:实际|待|参与|已|用于)?转化(?:的|了)?(?:物质的?)?质量|湮灭质量|^(?:但|仅|只|实际|最终|总共|共)*(?:转化了|转化的?是)|^实际.{1,45}被转化/.test(s) ||
+                whole && s.startsWith(body) && /质量/.test(s)).map(s=>{
+                    const scope = s.split(/(?:并把|并将|其中|只将|仅将|只把|仅把)/).at(-1);
+                    return part && /总质量|(?:地球|月球|太阳)(?:的)?质量/.test(scope) && !/转化质量/.test(scope) ?
+                        scope.slice(scope.search(PART_SCOPE)) : scope;
+                }).join('，');
+            const mass = scopedMass('实际转化质量',fields,names[0],whole);
+            const fullBody = whole && names.length && (mass?.knowledge || /整颗|整个|全部质量|所有质量|总质量/.test(actionText));
+            const scope = fullBody ? '整颗天体 · 全部质量' : mass?.value ? '仅原文明示的待转化质量' : '部分或范围待确认';
+            const role = {kind:'conversion',body,target:body,action,scope,mass};
+            if (names.length>1) role.warning = {code:'missing_model_input',message:'转化对象不唯一，请分别给出每个对象及实际转化质量。'};
+            return role;
+        }
+
+        // 只接受本事件的实测或等效声明。对无效、区间或冲突值保留原校验，避免静默改用模型。
+        function declaredEventOutput(text) {
+            const readings = [];
+            const conflict = {warning:{code:'feat_pending',outcome:'ambiguous',message:'同一事件的实测或等效能量相互冲突，请确认输出归属。'}};
+            for (const line of metricClauses(text)) {
+                if (/(?:理论|预计|需要|所需|储能|消耗|上一次|上一击|另一击|此前|先前|其他|目标自身|未实测)/.test(line)) continue;
+                const mark = line.match(/(?:实测|实际(?:测得)?|测得|等效)(?:的)?(?:本次|该次)?(?:撞击|碰撞|转化|攻击)?(?:的)?(?:等效)?(?:动能|能量|输出|当量)?\s*(?:为|是|[:：=])?\s*/);
+                if (!mark) continue;
+                const token = line.slice(mark.index+mark[0].length);
+                if (!new RegExp(ENERGY_UNITS,'i').test(numericWidth(token))) continue;
+                if (physicalAction(token) || !/^(?:约|恰好|正好|至少|超过|至多|不超过|不少于|不低于|大于|小于|[+\d.负一二两三四五六七八九十百千万亿零〇-])/.test(numericWidth(token))) continue;
+                const units = [...numericWidth(token).matchAll(new RegExp(ENERGY_UNITS,'gi'))];
+                if (units.length>1 && !/^\s*(?:至|到|[~–—-])/.test(token.slice(units[0].index+units[0][0].length))) return conflict;
+                const result = matchDirectEnergy(token);
+                if (result?.warning) return result;
+                if (result) readings.push(result);
             }
-            const mm = text.match(new RegExp(`([\\d.]+)\\s*(${MAG_ALT})?\\s*(千克|kg|公斤)`));
-            const describesImpact = /撞击|碰撞/.test(text);
-            if (!vMps) return mm && describesImpact ? missingInputWarning('动能撞击', '有效速度') : null;
-            if (!mm) return describesImpact ? missingInputWarning('动能撞击', '质量') : null;
-            const mass = magnitudeToNumber(mm[1], mm[2]);
-            if (!(mass > 0) || vMps <= 0) return null;
+            if (readings.some(r=>r.energy!==readings[0].energy)) return conflict;
+            return readings[0];
+        }
+
+        function roleMassParameters(field) {
+            return field.knowledge ? [parameter('实际质量',field.value,'kg','knowledge')] : [
+                parameter('原始质量',field.source,'','explicit'),
+                parameter('实际质量',field.value,'kg',field.factor===1?'explicit':'calculation')];
+        }
+
+        function matchAnnihilation(text,role) {
+            if (!role) return null;
+            const field = role.mass;
+            if (field?.warning) return field;
+            if (!field) return missingInputWarning('质能转化','实际转化质量或可确定的整体转化范围');
+            const {energy,modelName,run} = trackModel('mass_annihilation',{mass:field.value},[
+                ...roleMassParameters(field),parameter('计算公式','E = mc²','','physics_rule')]);
+            return {energy,calculationDetails:{runs:[run]},action:role.action,target:role.target,modelId:'mass_annihilation',
+                physicalModel:modelName,desc:role.body+' · '+role.scope+' · 静质量能当量',
+                assumptions:['仅将上述质量按完全转化计算，E = mc²。'],
+                limitations:['静质量能当量仅作模型参考，不能据此确定实际攻击输出。'],
+                confidenceReasons:['按所列质量与光速计算静质量能当量。']};
+        }
+
+        function matchKinetic(text,role) {
+            const speed = role ? role.speed : motionField(text,SPEED_SYMBOL,'速度');
+            if (!speed && !role) return null;
+            const massField = role ? role.mass : motionField(text,MASS_SYMBOL,'质量');
+            if (massField?.warning) return massField;
+            if (speed?.warning) return speed;
+            if (!speed && !massField) return missingInputWarning('动能撞击','撞击体质量及撞击速度');
+            if (!speed) return missingInputWarning('动能撞击','有效速度（撞击速度）');
+            if (!massField) return role ? missingInputWarning('动能撞击','质量（撞击体质量）') : null;
+            const {value:vMps,source:vLabel} = speed;
+            const mass = massField.value;
             if (vMps >= C) {
                 return { deferredWarning: { code: 'out_of_range', target: '动能撞击',
-                    message: `已识别动能撞击，输入速度「${vLabel}」达到或超过光速，超出适用范围` } };
+                    message: '已识别动能撞击，输入速度「'+vLabel+'」达到或超过光速，超出适用范围' } };
             }
-            const { energy, modelName: physicalModel, run } = trackModel('kinetic', { mass, vMps }, [
-                parameter('实际质量', mass, 'kg', 'explicit'),
-                parameter('原始速度', vLabel, '', 'explicit'),
-                parameter('实际速度', vMps, 'm/s', /km\/s|千米每秒/.test(vLabel) ? 'calculation' : 'explicit'),
-            ]);
-            return {
-                energy, calculationDetails: { runs: [run] }, desc: `🤖 自动识别：${mm[0]}物体以${vLabel}速度撞击`,
-                action: '动能撞击', target: `${mm[0]}物体`, modelId: 'kinetic', physicalModel,
-                assumptions: ['假设为完全非弹性碰撞，全部动能转化为破坏能量'],
-                limitations: ['未考虑材料形变吸能、碰撞角度、能量耗散等现实因素，为理论上限估算'],
-                confidenceReasons: ['质量与速度均来自文本显式数值，公式为经典/相对论力学精确解'],
-            };
+            const {energy,modelName:physicalModel,run} = trackModel('kinetic',{mass,vMps},[
+                ...roleMassParameters(massField),
+                parameter('原始速度',vLabel,'','explicit'),
+                parameter('实际速度',vMps,'m/s',speed.factor!==1?'calculation':'explicit'),
+                parameter('计算公式',vMps/C>0.5 ? 'E = (γ − 1)mc²，γ = 1/√(1 − v²/c²)' : 'E = ½mv²','','physics_rule')]);
+            const body = role?.body ?? massField.source+'物体';
+            return {energy,calculationDetails:{runs:[run]},desc:body+'以'+vLabel+'撞击'+(role?.target ?? ''),
+                action:'动能撞击',target:role?.target ?? body,modelId:'kinetic',physicalModel,
+                assumptions:['按所列撞击体质量及撞击速度计算入射动能。'],
+                limitations:['撞击动能仅作模型参考，实际传递给目标的能量取决于碰撞过程。'],
+                confidenceReasons:['采用所列质量来源、原文速度与相应动能公式。']};
+        }
+
+        function attachEventRoles(result,role) {
+            const impact = role.kind === 'impact', direct = result.modelId === 'direct_input';
+            const details = result.calculationDetails;
+            const {kind,body,target,action,scope,mass,velocitySource} = role;
+            const massSource = mass?.knowledge ? mass.source : mass?.value ? '原文明示' : '';
+            const rows = impact ? [parameter('撞击体',body,'','explicit'),parameter('受击目标',target,'',target.startsWith('未注明')?'default':'explicit')] :
+                [parameter('转化对象',body,'','explicit'),parameter('转化范围',scope,'','calculation')];
+            if (direct) {
+                result.action = action+' · 明示输出';
+                result.target = target;
+                rows.push(parameter('取值依据','同一事件的明示输出优先，未叠加模型估值。','','explicit'));
+            } else {
+                details.energyAccounting = impact ? 'impact_kinetic' : 'rest_mass';
+                details.energyLabel = ENERGY_ACCOUNTING[details.energyAccounting];
+                result.action = impact ? body+'撞击' : action;
+                rows.push(parameter('质量来源',massSource,'',mass.knowledge?'knowledge':'explicit'));
+                if (impact) rows.push(parameter('撞击速度依据',velocitySource,'','explicit'));
+            }
+            details.eventRoles = {kind,body,target,action,scope,...(direct?{declared:true}:{massSource,velocitySource})};
+            details.runs[0].parameters.unshift(...rows);
         }
 
         // 7) 宇宙空洞："清除100光年空洞"
@@ -1835,7 +2212,8 @@
             const possibleTiers = tiersInRange(min, max);
             // desc 里常带 "🤖 自动识别："/"🤖 智能推理：" 前缀，作为面向用户的输入解读文本时把它去掉
             const inputInterpretation = (raw.desc || '').replace(/^🤖\s*(智能推理|自动识别)[:：]\s*/, '');
-            const calculationSummary = raw.reason ||
+            const calculationSummary = raw.modelId === 'direct_input' ?
+                inputInterpretation+' → '+formatUiEnergy(raw.energy)+' → 「'+raw.tier.subTier+'」' : raw.reason ||
                 `${inputInterpretation} → 预估能量 ≈ ${raw.energy.toExponential(2)} J → 对应「${raw.tier.subTier}」`;
             return {
                 interpretation: {
@@ -2144,7 +2522,9 @@
         const FEAT_HYPOTHETICAL = /如果|若能|假如|假设|倘若|要是|只要|能否|是否能|能不能|试图|尝试|计划|打算|将要|预计|可能/;
         const FEAT_COUNT = /(?:连续|经过)?\s*(好几|[多数几]|[一二两三四五六七八九十百千零\d]+)\s*(次|击)\s*(?:攻击|打击|出手)?\s*(?:之?后\s*(?:才|终于|最终)?|才|终于|最终)?\s*$/;
         const FEAT_SPLIT = new RegExp(String.raw`(?=(?:但(?:是)?|却|而是|只|仅)\s*(?:只|仅)?\s*(?:${FEAT_ACTION}))|(?:并且|并|同时|随后|然后|又|再)(?=(?:${FEAT_ACTION})\s*了?\s*[^，,；;。！？!?\s])`, 'g');
-        const FEAT_DIRECT_VALUE = String.raw`(?:\+?\d{1,3}(?:[,，]\d{3})+|[+\d.])[\d.eE+−\-×xX*^\s万亿兆千百]*\s*(?:${JOULE_UNIT}|吨\s*(?:TNT(?:当量)?|当量))`;
+        // 终态或击次限定下只圈定原文证据。整词合法性和换算仍由 energyReading 判定。
+        const FEAT_ENERGY_WORD = String.raw`[+负−\d.零〇一二两三四五六七八九十百千万亿-][\d.,，eE+−\-×xX*^/÷∕⁄±∓⁺⁻⁰¹²³⁴⁵⁶⁷⁸⁹\s零〇一二两三四五六七八九十百千万亿兆至到~–—]*${ENERGY_UNITS}`;
+        const FEAT_DIRECT_VALUE = String.raw`(?:(?:${LIMIT_WORDS}|恰好|正好)\s*)?${FEAT_ENERGY_WORD}(?:\s*[至到~–—-]\s*${FEAT_ENERGY_WORD})?(?:\s*(?:以上|以下|以内|起步))?`;
         const FEAT_STRIKE_ENERGY = new RegExp(String.raw`^(?:其中(?:的)?\s*)?(第[一二两三四五六七八九十百千\d]+(?:击|次攻击)|最后一击|某一击|一击)的?\s*(?:实测等效能量|实际等效能量|等效能量|实际能量|实测能量)\s*(?:为|是|[:：])\s*(${FEAT_DIRECT_VALUE})$`, 'i');
         const FEAT_RESULT_ENERGY = new RegExp(String.raw`^(?:该击|这一击|这一结果)?的?\s*(?:等效能量|实际能量|实测能量)\s*(?:为|是|[:：])\s*(${FEAT_DIRECT_VALUE})$`, 'i');
 
@@ -2173,7 +2553,7 @@
         }
 
         function readFeatClauses(text) {
-            const clauses = metricClauses(text.trim().normalize('NFKC')).flatMap(part=>part.split(FEAT_SPLIT)).map(part => part.trim().replace(/[.]+$/, '')).filter(Boolean);
+            const clauses = metricClauses(numericWidth(text.trim())).flatMap(part=>part.split(FEAT_SPLIT)).map(part => part.trim().replace(/[.]+$/, '')).filter(Boolean);
             const events = clauses.map((clause, index) => /^(?:用户补充[：:]\s*)?(?:终态|破坏终态|建筑材质|建筑覆盖率|受损厚度)\s*(?:为|是|[：:])/.test(clause)
                 ? null : inspectFeatClause(clause, clauses[index - 1])).filter(Boolean);
             return { clauses, events };
@@ -2311,7 +2691,8 @@
                 // 「分」也表示分数或比例。仅在有显式时间修饰语时解释为分钟。
                 if (endUnit === '分' && !marker && !suffix && !TIME_LAUNCH.test(after)) continue;
                 const later = /后/.test(suffix);
-                const phase = featTimePhase(before,after,phrase,marker,later);
+                const scopedWindow = /攻击(?:时段|窗口|持续|用时|历时)\s*(?:为|是|[:：])?\s*(?:至少|最多|至多|不超过|恰好|正好)?\s*$/.test(before);
+                const phase = scopedWindow && !later ? 'process' : featTimePhase(before,after,phrase,marker,later);
                 let kind = startRaw ? 'range' : /内|以下/.test(suffix) || /不超过|最多|至多/.test(marker) ? 'upper' :
                     /以上/.test(suffix) || /至少/.test(marker) ? 'lower' : later ? 'after' : 'exact';
                 const unit = endUnit.toLowerCase(), firstUnit = (startUnit ?? unit).toLowerCase();
@@ -2377,7 +2758,7 @@
 
         function prepareFeatTiming(text, describedEnding = false) {
             if (!describedEnding && !TIME_COMPLETION.test(text) && !/(?:攻击|发动|出手)/.test(text)) return { text, records:[], conditions:[], explicit:false };
-            const segments = text.split(/([，,；;。！？!?\n]+)/);
+            const segments = metricSegments(text);
             const records = [];
             const conditions = [];
             for (let i=0; i<segments.length; i+=2) {
@@ -2480,7 +2861,7 @@
         function collectCityArea(clauses, cityClause, declaredScope) {
             const pattern = new RegExp(String.raw`([+负−－-]\s*)?(${MEASUREMENT_NUMBER})\s*(${AREA_UNITS.source})`, 'gi');
             return clauses.flatMap(clause => {
-                const normalized = clause.normalize('NFKC').replace(/(?<=\d),(?=\d)/g,'');
+                const normalized = clause.normalize('NFKC').replace(/\d[\d,.]*/g,checkedGrouping);
                 const declared = CITY_AREA_DECLARATION.test(normalized);
                 const cityArea = clause === cityClause && (declaredScope || /面积\s*(?:为|是|[：:])/.test(normalized));
                 if (!declared && !cityArea) return [];
@@ -2489,7 +2870,7 @@
                     const after = normalized.slice(match.index+match[0].length);
                     const token = match[2];
                     const sign = match[1] && !match[1].startsWith('+') ? -1 : 1;
-                    const valid = (!/^[\d.]+$/.test(token) || /^\d+(?:\.\d+)?$|^\.\d+$/.test(token)) &&
+                    const valid = !/[\d,]\s*,\s*$/.test(before) && (!/^[\d.]+$/.test(token) || /^\d+(?:\.\d+)?$|^\.\d+$/.test(token)) &&
                         !/[0-9零〇一二两三四五六七八九十百千万亿][^，。\d]{0,8}[至到~～—–-]\s*$/.test(before) &&
                         !/^\s*(?:至|到|[~～—–-]\s*\d|以上|以下|左右|\^)/.test(after);
                     const value = valid ? parseMeasurementNumber(token) : null;
@@ -2638,7 +3019,7 @@
             const units = [...BUILDING_VOLUME_UNITS.keys()].join('|').replace(/\^/g,'\\^');
             const readValue = new RegExp(String.raw`^\+?(${MEASUREMENT_NUMBER})\s*(${units})(?![\w^\d.]|\s*(?:到|至|[~～–—-]\s*\d|以上|以下|左右|[+×*/]))`, 'i');
             return clauses.flatMap(original=>{
-                const clause = original.normalize('NFKC').replace(/(?<=\d),(?=\d)/g,'');
+                const clause = original.normalize('NFKC').replace(/\d[\d,.]*/g,checkedGrouping);
                 return [...clause.matchAll(BUILDING_VOLUME_LABEL)].map(match=>{
                     const label = match[0];
                     const measured = clause.slice(match.index+label.length).match(readValue);
@@ -2895,7 +3276,7 @@
             }
             const declarations = [];
             const notes = [];
-            const clauses = metricClauses(text.normalize('NFKC')).flatMap(clause=>{
+            const clauses = metricClauses(numericWidth(text)).flatMap(clause=>{
                 // 先保留完整单位判定，再按括号提取证据，避免「(500 J) / kg」被截断。
                 const values = [...clause.matchAll(new RegExp(FEAT_DIRECT_VALUE,'gi'))];
                 return [...clause.matchAll(/[^()]+/g)].filter(part=>values.some(value=>
@@ -2984,7 +3365,7 @@
                 '若为相变，补充初始状态、组成及相变部分的质量。');
         }
 
-        const MODEL_NUMBER = String.raw`[+\-−负]?(?:(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+\-−]?\d+|(?:\s*[×xX*]\s*10)?\s*\^\s*[+\-−]?\d+)?\s*(?:万亿|亿|万)?|[零〇一二两三四五六七八九十百千万亿]+)`;
+        const MODEL_NUMBER = String.raw`(?<![\d.,+负−^/×*eE-])[+\-−负]?(?:${DECIMAL_BODY}(?:[eE][+\-−]?\d+|(?:\s*[×xX*]\s*10)?\s*\^\s*[+\-−]?\d+)?\s*(?:${MAG_ALT})?|[零〇一二两三四五六七八九十百千万亿]+)`;
         const MODEL_MASS = '千克|公斤|kg|吨|t|克|g';
         const MODEL_LENGTH = '千米|公里|km|厘米|cm|毫米|mm|米|m';
         const MODEL_TEMPERATURE = '摄氏度|°\\s*C|摄氏|开尔文|开氏度|K';
@@ -2992,23 +3373,24 @@
         const IDEAL_MATERIAL = /单一(?:的)?(?:理想|均质|均匀)?材料|单种材料|理想(?:均质|均匀)?材料|同一种材料/;
         const MELT_CHANGE = /熔化|融化|熔融|熔成液体|转为液态|变为液态/;
         const ENERGY_ACCOUNTING = {
+            impact_kinetic:'撞击动能',
+            rest_mass:'静质量能当量',
             absorbed_heat: '材料吸收热量',
             gravity_reference: '整体自引力模型参考',
         };
 
         function explicitModelClauses(text) {
             return metricClauses(text).map(source=>({
-                source,text:source.normalize('NFKC').replace(/(?<=\d),(?=\d)/g,'').replace(/\.$/,''),
+                source,text:numericWidth(source).replace(/℃/g,'°C').replace(/\.$/,''),
             }));
         }
 
         function explicitScalar(token) {
-            const signed = token.trim().replace(/^[−负]/,'-');
-            const sign = signed[0] === '-' ? -1 : 1;
-            const magnitude = signed.replace(/^[+-]/,'');
-            if (/^(?:0+(?:\.0+)?|\.0+|零|〇)$/.test(magnitude)) return 0;
-            const value = metricNumber(magnitude);
-            return value === null ? NaN : sign*value;
+            return scalarReading(token).value ?? NaN;
+        }
+
+        function checkedGrouping(word) {
+            return word.includes(',') && !scalarReading(word).error ? word.replace(/,/g,'') : word;
         }
 
         function normalizeModelUnit(unit) {
@@ -3371,37 +3753,33 @@
                         '沿用 v1.6 单天体汽化方案，均匀球结合能乘 100。') + ' 倍率待校准，当前没有计算加热、相变和潜热。']};
         }
 
-        const METRIC_VOLLEY = /(?:打出了?|挥出了?|轰出了?|共命中|攻击了|出手了)\s*([^，；。！？,;!?\n]*?)\s*(?:次攻击|击|拳)(?=$|[\s（(共内再，；。]|之后|后)/;
-        const METRIC_EACH_PREFIX = /^(?:(?:其余|前面|其他|普通)\s*)?(?:每(?:一)?击|单击)(?:的)?\s*(?:实测等效能量|等效能量|等效|实际能量|能量)(?:\s*(?:为|是|[:=]))?\s*/;
-        const METRIC_LAST_PREFIX = /^(?:(?:只知道|仅知道|仅知|只有|仅有|仅|只|其中)\s*)?最后一击(?:的)?\s*(?:实测等效能量|等效能量|等效|实际能量|能量)(?:\s*(?:为|是|[:=]))?\s*/;
+        const METRIC_VOLLEY = /(?:打出了?|挥出了?|轰出了?|共命中|攻击了|出手了)\s*([^；。！？;!?\n]*?)\s*(?:次攻击|击|拳)(?=$|[\s（(共内再，；。+负\d.−-]|之后|后|每(?:一?击|\s*等效)|单击|等效)/;
+        const METRIC_EACH_PREFIX = /^(?:(?:其余|前面|其他|普通|前\s*(.+?)\s*击)\s*)?(?:每(?:一)?击|单击)(?:的)?\s*(?:实测等效能量|等效能量|等效|实际能量|能量)(?:\s*(?:为|是|[:=]))?\s*/;
+        const METRIC_LAST_PREFIX = /^(?:(?:只知道|仅知道|仅知|只有|仅有|仅|只|其中)\s*)?最后一击(?:的)?\s*(?:(?:实测等效能量|等效能量|等效|实际能量|能量)(?:\s*(?:为|是|[:=]))?|为|是|[:=])\s*/;
         const METRIC_RATE_WORD = /(?:平均攻速|攻速|攻击速度)/;
         const METRIC_RATE_PREFIX = /^(?:平均攻速|攻速|攻击速度)(?:\s*(?:为|是|[:=]))?\s*/;
-        const METRIC_PERIOD = /^(?:(?:整个|本次)过程|攻击过程|攻击|这段连击|本次连击|这段攻击)?\s*(?:历时|耗时|用时|持续了?)\s*/;
-        const METRIC_ABSOLUTE = /^(\+?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+\-−]?\d+)?)(?:\s*(万亿|亿|万|千|百|十))?$/;
-        const METRIC_SCIENTIFIC = /^(?:([+]?\d+(?:\.\d+)?|\+?\.\d+)\s*[×xX*]\s*)?10\s*\^\s*([+\-−]?\d+)$/;
+        const METRIC_PERIOD = /^(?:攻击(?:窗口|时段)\s*(?:为|是|[:=]|持续|用时)?|(?:(?:整个|本次)过程|攻击过程|攻击|这段连击|本次连击|这段攻击)?\s*(?:历时|耗时|用时|持续了?))\s*/;
+        // 保留数字之间的逗号，包含非法分组。只有字段校验通过后才可去掉。
+        function metricSegments(text) {
+            const parts = [];
+            let start = 0;
+            for (const m of text.matchAll(/[ \t]*[,，][,， \t]*|[；;。！？!?\n]+/g)) {
+                const end = m.index+m[0].length;
+                if (/[,，]/.test(m[0]) && /[\d０-９]/.test(text[m.index-1]) && /[\d０-９]/.test(text[end])) continue;
+                parts.push(text.slice(start,m.index),m[0]);
+                start = end;
+            }
+            parts.push(text.slice(start));
+            return parts;
+        }
 
         function metricClauses(text) {
-            const separatorOrGroupedNumber = /(?<![\d０-９.,，．])[\d０-９]{1,3}(?:[,，][\d０-９]{3})+(?![\d０-９]|[,，][\d０-９])|([，,；;。！？!?\n]+)/g;
-            const clauses = [];
-            let start = 0;
-            for (const match of text.matchAll(separatorOrGroupedNumber)) {
-                if (!match[1]) continue;
-                clauses.push(text.slice(start,match.index).trim());
-                start = match.index + match[0].length;
-            }
-            clauses.push(text.slice(start).trim());
-            return clauses.filter(Boolean);
+            return metricSegments(text).filter((_,i)=>i%2===0).map(s=>s.trim()).filter(Boolean);
         }
 
         function metricNumber(input) {
-            const token = input.trim();
-            const decimal = token.match(METRIC_ABSOLUTE);
-            const scientific = token.match(METRIC_SCIENTIFIC);
-            let value = null;
-            if (decimal) value = Number(decimal[1].replace('−','-')) * (MAGNITUDE_MAP[decimal[2]] ?? 1);
-            else if (scientific) value = Number((scientific[1] ?? '1') + 'e' + scientific[2].replace('−','-'));
-            else if (/^[一二两三四五六七八九十百千万亿零〇]+$/.test(token)) value = parseMeasurementNumber(token);
-            return Number.isFinite(value) && value > 0 ? value : null;
+            const {value} = scalarReading(input);
+            return value > 0 ? value : null;
         }
 
         function metricPoint(value) {
@@ -3414,17 +3792,17 @@
 
         // null 的上端值表示尚无上限。0 可作为上界类数据的下端占位，从不作为实际用时。
         function boundedMetric(token, {integer = false} = {}) {
-            const match = token.trim().match(/^(恰好|正好|至少|不低于|至多|最多|不超过)?\s*(.+?)\s*(以上|以下)?$/);
-            const value = match && metricNumber(match[2]);
-            if (!value || (integer && !Number.isSafeInteger(value)) || (match[1] && match[3])) return null;
-            if (/至少|不低于|以上/.test((match[1] ?? '') + (match[3] ?? ''))) return {min:value,max:null};
-            if (/至多|最多|不超过|以下/.test((match[1] ?? '') + (match[3] ?? ''))) return {min:0,max:value};
-            return metricPoint(value);
+            const split = splitLimits(token);
+            if (!split) return null;
+            const numbers = split.parts.map(metricNumber);
+            if (numbers.some(n=>!n || integer && !Number.isSafeInteger(n))) return null;
+            return makeBounds(numbers,split.limit);
         }
 
-        function metricEnergy(token) {
-            const match = token.match(new RegExp(String.raw`^(.+?)\s*${JOULE_UNIT}$`, 'i'));
-            return match ? boundedMetric(match[1]) : null;
+        function metricEnergy(token, evidence) {
+            const reading = energyReading(token);
+            if (evidence) evidence(reading);
+            return reading.bounds ?? null;
         }
 
         function metricRate(token) {
@@ -3459,13 +3837,15 @@
             if (!a || !b) return a ?? b;
             const min = Math.max(a.min,b.min);
             const max = a.max === null ? b.max : b.max === null ? a.max : Math.min(a.max,b.max);
-            return max !== null && max < min ? null : {min,max};
+            // 两个非单点声明仅在端点相接时先核对口径，不以端点代替实测。
+            return max !== null && (max < min || max === min && !metricExact(a) && !metricExact(b)) ? null : {min,max};
         }
 
         function metricProduct(a,b) {
             if (!a || !b) return null;
             const min = a.min * b.min;
             const max = a.max === null || b.max === null ? null : a.max * b.max;
+            if (min === 0 && a.min && b.min || min > 0 && max === min && (!metricExact(a) || !metricExact(b))) return null;
             return Number.isFinite(min) && (max === null || Number.isFinite(max)) && (min > 0 || max > 0) ? {min,max} : null;
         }
 
@@ -3475,6 +3855,7 @@
         }
 
         function metricConfirmation(text, clauses) {
+            if (FEAT_REPORTED.test(text) || /未经证实|传闻|未证实/.test(text)) return 'unverified';
             if (FEAT_HYPOTHETICAL.test(text) || /^(?:要|欲)在.*(?:打出|挥出)/.test(text)) return 'hypothetical';
             if (TIME_STILL.test(text)) return 'ongoing';
             if (clauses.some(clause=>/[无不]限(?:长的?)?时间.*(?:才能|才会|才打出)/.test(clause))) return 'future';
@@ -3502,10 +3883,10 @@
             const change = clause.match(METRIC_TRANSFORM);
             if (change) {
                 const property = metricProperty(change[1]);
-                const inline = property === 'last' ? change[2].match(/^(.+?(?:焦耳|J))\s*的\s*(.+)$/i) : null;
+                const inline = property !== 'speed' ? change[2].match(new RegExp(String.raw`^(.+?${ENERGY_UNITS})\s*的\s*(.+)$`,'i')) : null;
                 const factor = metricNumber(inline ? inline[2] : change[2]);
                 return {kind:'factor',property,value:factor ? metricPoint(factor) : null,
-                    ...(inline ? {inlineBase:metricEnergy(inline[1])} : {})};
+                    ...(inline ? {inlineBase:inline[1]} : {})};
             }
             if (METRIC_VAGUE_MULTIPLIER.test(clause)) return {kind:'vague'};
             if (METRIC_ATTR_WORD.test(clause) && /倍\s*$/.test(clause) && /增幅|增加|提高|提升|变|乘|倍/.test(clause)) {
@@ -3518,8 +3899,8 @@
             for (const [property,pattern] of [['each',METRIC_EACH_PREFIX],['last',METRIC_LAST_PREFIX],['speed',METRIC_RATE_PREFIX]]) {
                 const match = base.match(pattern);
                 if (match) {
-                    const parse = property === 'speed' ? metricRate : metricEnergy;
-                    return {kind:'base',property,value:parse(base.slice(match[0].length))};
+                    const token = base.slice(match[0].length);
+                    return {kind:'base',property,token,value:property === 'speed' ? metricRate(token) : null};
                 }
             }
             return null;
@@ -3578,12 +3959,19 @@
             const head = match[1].trim().replace(/^(?:(?:本次|该段|这段)(?:攻击(?:时段|过程)?)?|攻击时段)\s*/, '')
                 .replace(/(?:期间|攻击时段)\s*$/, '');
             const duration = head ? metricDuration(head) : null;
-            return !head || duration ? {duration,energy:metricEnergy(match[2])} : null;
+            return !head || duration ? {duration,token:match[2]} : null;
         }
 
         function readCombatMetrics(text) {
             const sources = metricClauses(text);
-            const clauses = sources.map(source=>source.normalize('NFKC').replace(/(?<=\d),(?=\d)/g,''));
+            const clauses = sources.map(numericWidth);
+            const strikes = clauses.map(line=>line.match(METRIC_VOLLEY)).filter(Boolean);
+            // 只有一次独立出手时，紧跟的本次等效能量可归入单击。物理终态仍由原模型核对。
+            if (strikes.length===1 && parseMeasurementNumber(strikes[0][1])===1 &&
+                !hasMeltRequest(text) && !SPHERICAL_SHELL.test(text) && !SOLID_SPHERE.test(text)) {
+                for (let i=1;i<clauses.length;i++) if (/^(?:等效(?:能量)?|实际能量|实测能量)\s*(?:为|是|[:=])?\s*(?!变为)/.test(clauses[i]) &&
+                    clauses.slice(0,i).some(line=>METRIC_VOLLEY.test(line))) clauses[i]='单击'+clauses[i];
+            }
             const attributes = clauses.map(metricAttributeRecord);
             const declarations = clauses.map(readReportedAttackTotal);
             if (!clauses.some((clause,i)=>attributes[i] || declarations[i] || METRIC_VOLLEY.test(clause) ||
@@ -3591,6 +3979,12 @@
                 METRIC_VAGUE_MULTIPLIER.test(clause) || METRIC_ATTR_WORD.test(clause) && /倍\s*$/.test(clause))) return null;
             const result = {input:text,state:metricConfirmation(text,clauses),values:{},evidence:[],notes:[],conflicts:new Set()};
             const {values,evidence,notes,conflicts} = result;
+            const conversions = new Set();
+            const readEnergy = (token,source) => metricEnergy(token,reading=>{
+                if (!['actual','cumulative'].includes(result.state)) return;
+                if (reading.error) notes.push('「'+source+'」'+numberProblem(reading.error)+'。');
+                else conversions.add(conversionLine({...reading,source}));
+            });
             const remember = (field,value,clause) => {
                 evidence.push({field,clause,value});
                 if (!value) {
@@ -3610,7 +4004,7 @@
                 const source = sources[index];
                 const declaration = declarations[index];
                 if (declaration) {
-                    remember('reportedTotal',declaration.energy,source);
+                    remember('reportedTotal',readEnergy(declaration.token,source),source);
                     if (declaration.duration) remember('duration',declaration.duration,source);
                     continue;
                 }
@@ -3624,15 +4018,15 @@
                         remember('factor-'+property,null,source);
                         notes.push('请说明倍率表示最终变为原值的多少倍。');
                     } else {
-                        if ('inlineBase' in attribute) remember('base-'+property,attribute.inlineBase,source);
-                        remember(kind+'-'+property,value,source);
+                        if ('inlineBase' in attribute) remember('base-'+property,readEnergy(attribute.inlineBase,source),source);
+                        remember(kind+'-'+property,kind === 'base' && property !== 'speed' ? readEnergy(attribute.token,source) : value,source);
                     }
                     continue;
                 }
                 const volley = clause.match(METRIC_VOLLEY);
                 const period = clause.match(METRIC_PERIOD);
                 if (volley) {
-                    const head = clause.slice(0,volley.index).trim();
+                    const head = attackWindowHead(clause.slice(0,volley.index));
                     if (/^每\s*(?:一)?秒(?:钟)?$/.test(head)) remember('givenRate',boundedMetric(volley[1],{integer:true}),source);
                     else {
                         remember('count',boundedMetric(volley[1],{integer:true}),source);
@@ -3646,14 +4040,29 @@
                 } else if (period && /秒|分|小时|天|日|周|ms|s|h/.test(clause.slice(period[0].length))) {
                     remember('duration',metricDuration(clause.slice(period[0].length)),source);
                 }
-                const each = clause.match(METRIC_EACH_PREFIX);
+                const energyClause = volley ? clause.slice(volley.index+volley[0].length).trimStart() : clause;
+                const attackCount = volley && boundedMetric(volley[1],{integer:true});
+                // 只在同一子句内紧跟有效击数时，把「每等效」解释为「每击等效」。
+                const eachClause = attackCount ? energyClause.replace(/^每\s*(?=等效)/,'每击') : energyClause;
+                const each = eachClause.match(METRIC_EACH_PREFIX);
                 const last = clause.match(METRIC_LAST_PREFIX);
                 const rate = clause.match(METRIC_RATE_PREFIX);
-                if (each) remember('each',metricEnergy(clause.slice(each[0].length)),source);
-                if (last) remember('last',metricEnergy(clause.slice(last[0].length)),source);
+                if (each) {
+                    if (each[1]) remember('precedingCount',boundedMetric(each[1],{integer:true}),source);
+                    remember('each',readEnergy(eachClause.slice(each[0].length),source),source);
+                } else if (attackCount?.min > 1 && energyReading(energyClause.replace(/^等效(?:能量)?\s*(?:为|是|[:=])?\s*/,'')).bounds) {
+                    notes.push('请说明紧跟击数的能量是每击能量还是累计能量。');
+                }
+                if (last) remember('last',readEnergy(clause.slice(last[0].length),source),source);
                 if (rate) remember('givenRate',metricRate(clause.slice(rate[0].length)),source);
             }
             const strike = readFeatClauses(clauses.join('，')).events;
+            if (!strike.length) {
+                const completion = sources.flatMap(source=>readTimedClause(source).records)
+                    .find(record=>record.phase==='completion' && record.kind==='after');
+                const event = completion && inspectFeatClause(completion.cleaned);
+                if (event) { result.target=event.target; result.action=event.action; }
+            }
             if (strike.length === 1) {
                 result.target = strike[0].target;
                 result.action = strike[0].action;
@@ -3670,6 +4079,14 @@
                 if (labels[field]) notes.push(labels[field] + '的输入无效或相互冲突。');
             }
             const modifiers = applyMetricAttributes(result);
+            if (conflicts.has('precedingCount') || values.precedingCount &&
+                (!metricExact(values.precedingCount) || !metricExact(values.count) ||
+                 values.precedingCount.min !== values.count.min - (values.last ? 1 : 0))) {
+                notes.push('前段击数与时段击数或末击范围不符，请核对其余各击。');
+                delete values.each;
+                conflicts.add('each');
+            }
+            if (conversions.size) result.conversions = [...conversions];
             values.rate = metricDivision(values.count,values.duration);
             if (values.rate && values.givenRate) {
                 const agreement = metricIntersection(values.rate,values.givenRate);
@@ -3685,10 +4102,9 @@
                     const other = {min:Math.max(0,values.count.min-1),max:values.count.max === null ? null : values.count.max-1};
                     const preceding = metricProduct(other,values.each);
                     if (preceding) {
-                        const min = preceding.min + values.last.min;
-                        const max = preceding.max === null || values.last.max === null ? null : preceding.max + values.last.max;
-                        if (Number.isFinite(min) && (max === null || Number.isFinite(max))) values.total = {min,max};
+                        values.total = addStageBounds(preceding,values.last);
                     }
+                    if (!values.total) notes.push('累计能量超出可表示范围，请核对其余击与末击。');
                 }
                 if (!values.total && !values.reportedTotal) notes.push('累计能量需要该时段的有效击数及其余各击的能量。');
             } else if (values.count && values.each && !conflicts.has('last')) {
@@ -3705,7 +4121,7 @@
             }
             values.power = metricDivision(values.total,values.duration);
             if (values.total && !values.duration) notes.push('平均功率需要同一攻击时段的用时。');
-            if (values.total && values.duration && !values.power) notes.push('现有用时无法确定平均功率的数值界限。');
+            if (values.total && values.duration && !values.power) notes.push('平均功率超出可表示范围或现有用时无法确定界限。');
             if (values.count?.min > 1 && FEAT_EVENT.test(text)) result.state = 'cumulative';
             return {...result,modifiers,conflicts:[...conflicts]};
         }
@@ -3718,13 +4134,15 @@
         function formatMetricBounds(bounds,unit) {
             if (!bounds) return '';
             const digits = value=>Number.isSafeInteger(value) ? formatUiNumber(value,16) :
-                formatUiNumber(Number(value.toPrecision(10)),8);
+                formatUiNumber(Number.isFinite(Number(value.toPrecision(10))) ? Number(value.toPrecision(10)) : value,8);
             const number = value=>digits(value) + ' ' + unit;
             if (metricExact(bounds)) return number(bounds.min);
             if (!bounds.min && bounds.max === null) return '';
             if (bounds.max === null) return '至少 ' + number(bounds.min);
             if (bounds.min === 0) return '至多 ' + number(bounds.max);
-            return digits(bounds.min) + '–' + number(bounds.max);
+            const a = digits(bounds.min), b = digits(bounds.max);
+            if (a === b) return formatUiNumber(bounds.min,17)+'–'+formatUiNumber(bounds.max,17)+' '+unit;
+            return a + '–' + b + ' '+unit;
         }
 
         const SECOND_OUTPUT_LABELS = {
@@ -3747,14 +4165,19 @@
             return !!a && !!b && a.min === b.min && a.max === b.max;
         }
 
+        function timedDirectStrike(schema,timeline) {
+            return schema?.interpretation.modelId === 'direct_input' && timeline?.state === 'actual' &&
+                !timeline.singleFromCumulative && (timeline.countNumber===1 ||
+                /^一击(?:的)?\s*(?:等效|实测能量|实际能量|能量)/.test(timeline.scopeEvidence?.selected ?? timeline.text));
+        }
+
         function oneSecondOutput({metrics, schema, timeline}) {
             const values = metrics?.values;
             const state = metrics?.state ?? timeline?.state;
             if (state && !['actual','cumulative'].includes(state)) {
                 return {reason:'本条状态未提供实绩输出。'};
             }
-            const singleTimed = schema?.interpretation.modelId === 'direct_input' &&
-                timeline?.state === 'actual' && timeline.countNumber === 1 && !timeline.singleFromCumulative;
+            const singleTimed = timedDirectStrike(schema,timeline);
             const duration = values?.duration ?? (singleTimed ? combatWindow(timeline) : null);
             const total = values?.total ?? (singleTimed && duration ?
                 metricPoint(schema.reasoningChain.calculation.outputEnergy) : null);
@@ -3768,7 +4191,7 @@
                             .map(row=>row.clause))],
                 };
             }
-            const sources = metrics ? metricClauses(metrics.input) : [];
+            const sources = metrics ? metricClauses(metrics.acceptedInput ?? metrics.input) : [];
             const sameConditions = /^(?:该|原|相同的?)?(?:攻速|攻击速度)(?:和|与|及|、)(?:每击能量|单击能量)(?:均|都)?(?:保持不变|不变)$/;
             const sustain = sources.flatMap((source,index)=>{
                 const candidate = source.normalize('NFKC');
@@ -3826,7 +4249,7 @@
                 ...(values.last ? [['energy-last','最后一击能量',values.last,'J',tier(values.last)]] : []),
                 ['energy-total','累计能量',values.total,'J'], ['average-power','平均功率',values.power,'W'],
             ];
-            output.innerHTML = '<dl>' + rows.map(([key,label,bounds,unit,suffix])=>
+            output.innerHTML = assessmentRows(additionalTimeRows(result)) + '<dl>' + rows.map(([key,label,bounds,unit,suffix])=>
                 '<div><dt>'+label+'</dt><dd data-metric="'+key+'">'+escapeDetails(formatMetricBounds(bounds,unit)+(suffix??''))+'</dd></div>').join('') +
                 '</dl>' + (notes.length ? '<p>'+notes.map(escapeDetails).join(' ')+'</p>' : '');
         }
@@ -3840,6 +4263,7 @@
             ].filter(Boolean);
             const modifierLines = modifiers.map(({property,base,factor,after,baseSources})=>{
                 const summarize = value=>!value ? '待补' : metricExact(value) ? formatUiNumber(value.min) :
+                    value.min === 0 ? '至多 '+formatUiNumber(value.max) :
                     value.max === null ? '至少 '+formatUiNumber(value.min) : formatUiNumber(value.min)+'–'+formatUiNumber(value.max);
                 const unit = property === 'speed' ? '击/秒' : 'J';
                 const formula = base && factor && after ? summarize(base)+' '+unit+' × '+formatUiNumber(factor)+' = '+summarize(after)+' '+unit :
@@ -3847,7 +4271,11 @@
                 return '<li>'+escapeDetails(METRIC_PROPERTY_NAMES[property]+' · '+formula) +
                     (baseSources.length ? '<br>'+escapeDetails('基准依据：'+baseSources.join('；')) : '')+'</li>';
             });
-            return '<p>原句：'+escapeDetails(result.input)+'</p>' +
+            const timing = (result.timing ?? []).map(r=>(r.preparation ? '发动前蓄力' : r.phase === 'process' ? '攻击窗口' :
+                r.phase === 'launch' ? '发动时点' : TIME_STAGES[r.phase])+' · '+(TIME_KINDS[r.kind] ?? '时点')+' · '+r.clause);
+            return (result.scope?.excluded.length ? scopeBasis(result.scope) : '<p>原句：'+escapeDetails(result.input)+'</p>') +
+                (timing.length ? '<p>时间归属</p>'+stageEvidenceList(timing) : '')+
+                (result.conversions?.length ? '<p>原文与能量换算</p>'+stageEvidenceList(result.conversions) : '')+
                 (modifierLines.length ? '<p>属性倍率依据</p><ul>'+modifierLines.join('')+'</ul>' : '')+
                 (evidence.length ? '<ul>'+[...new Set(evidence.map(row=>row.clause))].map(clause=>'<li>'+escapeDetails(clause)+'</li>').join('')+'</ul>' : '')+
                 (equations.length ? '<p>'+equations.join(' ')+'</p>' : '')+
@@ -3857,6 +4285,7 @@
         function presentCombatMetrics(result) {
             clearAssessmentDisplay('',METRIC_STATE[result.state] ?? '数据归属待确认');
             showCombatMetrics(result);
+            document.getElementById('resultSource').textContent = EVIDENCE_LABELS[energyOrigin({metrics:result})];
             const output = oneSecondOutput({metrics:result});
             showOneSecondOutput(output);
             document.getElementById('detailsToggle').classList.add('visible');
@@ -3878,7 +4307,7 @@
         function modelAttackEvidence(text, metrics) {
             // 独立的击数和攻击窗口可以与理想模型共存。带能量或倍率的统计仍走原入口。
             if (!metrics || !metrics.evidence.every(row=>['count','duration'].includes(row.field)) ||
-                !(hasMeltRequest(text) || SPHERICAL_SHELL.test(text) || SOLID_SPHERE.test(text) && SHELL_RELEASE.test(text))) return null;
+                !(physicalAction(text) || hasMeltRequest(text) || SPHERICAL_SHELL.test(text) || SOLID_SPHERE.test(text) && SHELL_RELEASE.test(text))) return null;
             const counts = metrics.evidence.filter(row=>row.field === 'count').map(row=>{
                 const line = row.clause.normalize('NFKC');
                 const match = line.match(METRIC_VOLLEY);
@@ -3936,14 +4365,572 @@
         const SETTING_STRUCTURE = /(?:更高阶|超高阶|高阶|更高层的?)?(?:多元宇宙|宇宙集合|宇宙群)|更高层(?:的)?(?:宇宙)?结构|高阶宇宙结构|高维结构|超越(?:了|于|过)?\s*(?:所有|一切|全部)维度/;
         const SETTING_QUALIFIER = /(?:每个|每一个|各个|每一座|所有)宇宙(?:的大小|的范围|在空间上)?(?:都|均|各自)?(?:是|为|有)?(?:一个)?(?:无限大|空间无限|大小未知|范围未知)/;
         const SETTING_EFFECT = new RegExp(FEAT_ACTION+'|创造|生成|影响|改变|重置|重塑|冻结|封印|连接|观测|观察|穿越|进入');
-        const SETTING_PLACE = String.raw`(?:${SETTING_UNIVERSE_COUNT}\s*(?:(?:(?:无限|无穷)大|可观测|独立)的?)?\s*宇宙|(?:无限|无穷)大的?宇宙|多元宇宙|高维结构)`;
+        const SETTING_PLACE = String.raw`(?:${SETTING_UNIVERSE_COUNT}\s*(?:(?:(?:无限|无穷)大|可观测|独立)的?)?\s*宇宙|(?:无限|无穷)大的?宇宙|(?:${SETTING_UNIVERSE_COUNT}\s*)?多元宇宙|高维结构)`;
         const SETTING_LOCATION = new RegExp(String.raw`(?:[在于]\s*(?:(?:设定|作品|故事)(?:中|里)的?\s*)?${SETTING_PLACE}\s*(?:中|内|里)的?|${SETTING_PLACE}\s*(?:中|内|里)的)`, 'g');
         const SETTING_STATE = {actual:'原文描述已发生的作用',hypothetical:'假设',failed:'未达成',near:'接近达成',
             cumulative:'累计表现',ambiguous:'是否达成待确认',ongoing:'进行中',future:'尚未发生',timing_pending:'时间归属待确认',
             unverified:'未证实陈述',
             unspecified:'是否发生待确认'};
 
+        // 保留 Sheet3 的原表例句。高阶参考和项目数量门槛不写入 tierData。
+        const UNIVERSE_EXAMPLES = {
+            "60": {
+                "title": "弱单体宇宙",
+                "examples": [
+                    "一击毁灭无限大宇宙几分之一/几十分之一",
+                    "短时间内毁灭无限大宇宙"
+                ]
+            },
+            "61": {
+                "title": "单体宇宙",
+                "examples": [
+                    "一击瞬间毁灭无限大宇宙",
+                    "一击瞬间毁灭无限大世界",
+                    "一击瞬间毁灭无限个可观测宇宙",
+                    "一击瞬间毁灭底层无限大但层差有限的无限维度等等"
+                ]
+            },
+            "62": {
+                "title": "强单体宇宙",
+                "examples": [
+                    "一击瞬间毁灭三个无限大宇宙",
+                    "一击瞬间毁灭三个无限大世界等等"
+                ]
+            },
+            "63": {
+                "title": "超单体宇宙",
+                "examples": [
+                    "一击瞬间毁灭十个无限大宇宙",
+                    "一击瞬间毁灭十个无限大世界等等"
+                ]
+            }
+        };
+        const SETTING_INT = '[零〇一二两三四五六七八九十百千万亿\\d]+';
+        const SETTING_CORRECTION_SCOPE = new RegExp('实际|其实|但|然而|事后|后来|结果|'+SETTING_INT+'者|全部|各自|每个|只|仅|并非|并未|最终');
+        const SETTING_BODY = new RegExp('((?:无限|无穷)(?:多)?个|无数个|多个|若干个|(?:负|[-+])?(?:'+SETTING_INT+')(?:[./至到~–—-]'+SETTING_INT+')?(?:个|座))?'+
+            '(?:独立的?(?=(?:无限|无穷)大))?((?:无限|无穷)大|可观测(?:范围)?|独立)?的?(宇宙|世界)');
+        const SETTING_FRACTION = new RegExp('^(?:的)?((?:'+SETTING_INT+'|几|几十|有限)分之'+SETTING_INT+'|[0-9]+/[0-9]+|[0-9]+(?:[.][0-9]+)?%|一半|半数|一部分|部分|局部)');
+        const SETTING_CHOICE = new RegExp('^(?:其中|中(?:的)?|之中(?:的)?|里(?:的)?)('+SETTING_INT+'个|'+SETTING_INT+'$)');
+        const SETTING_ACTION = /毁灭|摧毁|破坏|消灭|观察|观测|进入|穿越|影响|创造|生成|重置|改变|重塑|封印|冻结|打爆|瓦解/;
+
+        // 原句中的对象比例与集合里受影响的对象数分开。分数不用于推导焦耳。
+        function settingShare(tail) {
+            const selected = tail.match(SETTING_CHOICE);
+            if (selected) return {selected:selected[1],rest:tail.slice(selected[0].length)};
+            const part = tail.match(SETTING_FRACTION);
+            if (!part) return {rest:tail};
+            const token = part[1];
+            let top,base;
+            if (token === '一半') [top,base] = [1,2];
+            else if (token.endsWith('%')) [top,base] = [Number(token.slice(0,-1)),100];
+            else if (token.includes('/')) [top,base] = token.split('/').map(Number);
+            else if (token.includes('分之') && !/几|有限/.test(token)) {
+                const [d,n] = token.split('分之');
+                top = parseMeasurementNumber(n);
+                base = d==='百' ? 100 : parseMeasurementNumber(d);
+            }
+            const valid = top>0 && base>top && Number.isSafeInteger(base);
+            const denominator = valid ? base/top : null;
+            // 保守对应“几分之一／几十分之一”。不把任意百分比解释为这一行。
+            const unitShare = Number.isInteger(denominator) && (denominator>=2 && denominator<=9 ||
+                denominator>=10 && denominator<=90 && denominator%10===0);
+            return {proportion:token,ratio:valid ? top+'/'+base : '',unitShare,rest:tail.slice(part[0].length)};
+        }
+
+        function settingAfterword(clause) {
+            // 只回指紧跟在高阶表述后的限定语，带独立动作或数值的新句另行处理。
+            const text = (clause || '').replace(/\s/g,'').replace(/[。.!！]+$/,'')
+                .replace(/^(?:但(?:是)?|然而|其实|实际上?|事后|结果|最终|最后|后来|后经证实|证实|却|这(?:一说法|件事)?|此事|此|该说法|消息|目前|仍|还|以上)*/,'');
+            if (/^(?:只是|仅为|仅是|纯属|不过是)(?:一个|个|一种)?(?:假设|假想|想象|设想|推测)$/.test(text)) return 'hypothetical';
+            if (/^(?:尚未证实|未证实|未经证实|来源待确认|(?:只是|仅为|仅是|纯属)?(?:他人)?(?:传闻|传言|猜测|夸张|(?:他|她|作者|本人)?声称的))$/.test(text)) return 'unverified';
+            if (/^(?:失败了?|未成功|没成功|尚未完成|未完成|未能完成|(?:并未|并没有|没有|未曾)(?:真正|真的|实际)?(?:发生|成功|完成|做到|达成|毁灭|摧毁|全毁))$/.test(text)) return 'failed';
+            return '';
+        }
+
+        function settingOutcome(prefix,line,clause,action) {
+            if (FEAT_REPORTED.test(line) || /来源待确认|传闻|传说|听说|据称|据悉|未经证实|未证实|尚未证实|说(?:他|她|自己)|声称/.test(line)) return 'unverified';
+            if (/持续攻击中|尚未结束|仍在攻击|仍在持续/.test(line)) return 'ongoing';
+            if (/仅为假设|只是假设|仅是假设|纯属假设|的假设$/.test(line) || FEAT_HYPOTHETICAL.test(prefix) || /^(?:若|假定|设想)|假想|或许|也许/.test(prefix)) return 'hypothetical';
+            if (/差一点|差点|几乎|险些/.test(prefix)) return 'near';
+            if (/没有|没能|未能|不能|无法|尚未|并未|未曾|不曾|从未|不是|并非|没|未/.test(prefix) || /失败|未成功/.test(clause)) return 'failed';
+            if (!action) return 'unspecified';
+            if (/[?？]/.test(line) || /(?:能|能够|可以|足以|有望|打算|将会)(?:一击|瞬间|直接|同时|彻底)*$/.test(prefix) || /^(?:能否|是否)/.test(clause)) return 'ambiguous';
+            return 'actual';
+        }
+
+        // Sheet3 C64–E69。原表例句、项目推导和作品明示的组成分别保存，不写入 R1。
+        const MULTIVERSE_ROWS = {
+            "64": {
+                "title": "弱多元宇宙",
+                "examples": [
+                    "长时间蓄力一击毁灭无限个无限大宇宙",
+                    "长时间蓄力一击毁灭无限个无限大世界",
+                    "一击毁灭无限个无限大宇宙的有限分之一",
+                    "一击毁灭无限个无限大世界的有限分之一"
+                ],
+                "note": null
+            },
+            "65": {
+                "title": "多元宇宙",
+                "examples": [
+                    "一击瞬间毁灭无限个无限大宇宙",
+                    "一击瞬间毁灭无限个无限大世界等等",
+                    "我们把无限个无限大宇宙称其为多元宇宙"
+                ],
+                "note": "n^2 二层盒子"
+            },
+            "66": {
+                "title": "强多元宇宙",
+                "examples": [
+                    "一击瞬间毁灭三个多元宇宙"
+                ],
+                "note": null
+            },
+            "67": {
+                "title": "超多元宇宙",
+                "examples": [
+                    "一击瞬间毁灭十个多元宇宙"
+                ],
+                "note": null
+            },
+            "68": {
+                "title": "无限多元宇宙",
+                "examples": [
+                    "一击瞬间毁灭无限个多元宇宙",
+                    "我们把无限个多元宇宙称其为无限多元宇宙"
+                ],
+                "note": "n^3 三层盒子"
+            },
+            "69": {
+                "title": "高阶多元/无限无限多元宇宙",
+                "examples": [
+                    "无限多元以上无限盒子以下"
+                ],
+                "note": null
+            }
+        };
+        const MULTI_COUNT = '(?:无限多?|无穷多?|无数|若干|多个?|少数|有限|[负+\\-]?[零〇一二两三四五六七八九十百千万亿几多\\d]+(?:[.至到~–—或/\\-]'+SETTING_INT+')?)';
+        const MULTI_GROUP = new RegExp('((?:大约|至少|至多|约|超过|不到|近|第|不超过)?'+MULTI_COUNT+'(?:个|组))?(?:独立的?|不同的?|相异的?)?多元宇宙');
+        const MULTI_MEMBERS = new RegExp('('+MULTI_COUNT+'个)((?:无限|无穷|有限)大|可观测(?:范围)?|可观察|有限)?的?(宇宙|世界)');
+        const MULTI_INFINITE = /^(?:无限|无穷)多?[个组]$/;
+        const MULTI_HIGH = /无限多元以上无限盒子以下|高阶多元(?:宇宙)?(?:\/无限无限多元宇宙)?|无限无限多元宇宙/;
+        const MULTI_DEFINITION = '无限个无限大宇宙构成一个多元宇宙';
+        const MULTI_APPLY = /(?:按|依照|根据|采用|遵循|依|以)(?:照)?(?:原表|量级表|表内)(?:的)?(?:定义|口径)|按D65(?:的)?定义/i;
+        const MULTI_DISPUTE = /重名|同名|同一(?:个|组|多元)|重复(?:计|计算|的组)|包含关系|互相包含|相互包含|指代(?:有误|冲突|不明|不清)|相互重叠|彼此重叠|组(?:包含|包括|属于|嵌套在)(?:了)?第|组(?:其实|实际上)?相同|只有.{1,6}组独立|别名指向|组数不明|组(?:只是|是|为).{0,6}别名/;
+
+        function groupNumber(token) {
+            if (MULTI_INFINITE.test(token)) return 'infinite';
+            const raw=token.replace(/[个组]$/,'');
+            if (!new RegExp('^'+SETTING_INT+'$').test(raw)) return null;
+            if (/^\d+$/.test(raw)) {
+                const clean=raw.replace(/^0+/,'');
+                if (!clean) return null;
+                return clean.length>15 ? clean : Number(clean);
+            }
+            const value=parseMeasurementNumber(raw);
+            return Number.isSafeInteger(value) && value>0 ? value : null;
+        }
+
+        function memberInfo(m) {
+            const [,quantity,scope='',noun]=m;
+            const large=/^(?:无限|无穷)大$/.test(scope);
+            const range=large?'无限大':/^可观/.test(scope)?'可观测范围':scope?'有限大':'单体大小未知';
+            return {quantity,range,noun,valid:MULTI_INFINITE.test(quantity)&&large};
+        }
+
+        // 先找表现作用的外层对象。组成说明可以在前一句或后一句。
+        function multiverseFrame(lines) {
+            const options=[];
+            for (const [i,line] of lines.entries()) {
+                const verb=line.match(SETTING_ACTION);
+                const head=verb?line.slice(0,verb.index):'';
+                const body=verb?line.slice(verb.index+verb[0].length).replace(/^了/,''):line;
+                const higher=body.match(MULTI_HIGH);
+                const outer=body.match(MULTI_GROUP);
+                const members=body.match(MULTI_MEMBERS);
+                const direct=members && MULTI_INFINITE.test(members[1]) &&
+                    (/^(?:无限|无穷)大$/.test(members[2]) || (!members[2]&&lines.some(c=>/^每个(?:宇宙|世界)(?:都|均)?(?:是|为)?无限大$/.test(c))));
+                const useGroup=outer && (!direct || outer.index < members.index || !verb && /称|定义/.test(line));
+                const hit=higher || (useGroup?outer:direct?members:null);
+                if (!hit) continue;
+                const tail=body.slice(hit.index+hit[0].length);
+                if (/^(?:中|内|里)(?:的)?(?:地球|月球|太阳|星球)(?:整体)?$/.test(tail)) continue;
+                const memberClause= !verb && /(?:每|其中|组成|包含|含有|构成|只有)/.test(line);
+                const score=verb?10:memberClause?1:useGroup?4:3;
+                options.push({i,line,score,verb:verb?.[0]||'',head,between:body.slice(0,hit.index),target:hit[0],tail,
+                    higher:!!higher,direct:!higher&&!useGroup,group:useGroup?outer[1]||'':'',members});
+            }
+            return options.sort((a,b)=>b.score-a.score)[0];
+        }
+
+        function multiverseStructure(f,lines,raw) {
+            const {direct,higher,group,verb,members}=f;
+            const definition65=!verb && /无限个无限大宇宙称其为多元宇宙/.test(raw);
+            const definition68=!higher && !verb && /无限多元宇宙/.test(raw);
+            const outer=direct||definition65?1:definition68?'infinite':groupNumber(group);
+            const groups=direct||definition65?'一组':definition68?'无限个':group||'数量待确认';
+            const standard={quantity:'无限个',range:'无限大',noun:'宇宙',valid:true};
+            const anchor=[66,67,68].some(row=>raw.replace(/[。！!.]+$/,'')===MULTIVERSE_ROWS[row].examples[0]);
+            const apply=MULTI_APPLY.test(raw) && !/(?:不|未|非|并非)(?:按|采用|依照)|不同于原表/.test(raw);
+            const context=lines.filter((_,i)=>i!==f.i);
+            const claims=[];
+            // 只使用针对整组的定义。某一组的例外不能代表全部组。
+            for (const line of lines) {
+                const m=line.match(MULTI_MEMBERS);
+                if (direct && line===f.line) continue;
+                if (!m) {
+                    if (/每组|组内|每个多元宇宙|本作|作品/.test(line)&&/(?:可观测|有限大)(?:宇宙|世界)/.test(line))
+                        claims.push({quantity:'数量待确认',range:line.includes('可观测')?'可观测范围':'有限大',noun:'宇宙',valid:false,all:false,line});
+                    continue;
+                }
+                if (/(?:每(?:一)?(?:个|组)|各组|组内|多元宇宙|本作|作品|该组|它|一组|其中)/.test(line) &&
+                    /由|有|含|组成|构成|是|只有|为|称|定义/.test(line)) {
+                    const all=/(?:每(?:一)?(?:个多元宇宙|组)|各组|组内|多元宇宙(?:均|都|各|由|只|是|包含|有|指|定义)|称其为多元宇宙)/.test(line)
+                        || outer===1;
+                    const record=memberInfo(m);
+                    if (!m[2]&&MULTI_INFINITE.test(m[1])&&lines.some((c,i)=>/^每(?:一)?个(?:宇宙|世界)(?:都|均)?(?:是|为)?无限大$/.test(c) ||
+                        lines[i-1]===line && /^每(?:一)?个都(?:是|为)?无限大的?$/.test(c))) {
+                        record.range='无限大';record.valid=true;
+                    }
+                    claims.push({...record,all,line});
+                }
+            }
+            const conflict=claims.some(c=>c.valid!==claims[0].valid||c.quantity!==claims[0].quantity||c.range!==claims[0].range);
+            const override=/单体范围未知|大小未知|范围不明|另有定义|其他定义|不同定义|定义不同|不同于原表|不按原表|不采用原表|专名|只是名字|只是名称|组成(?:未知|不明|不详)|数量未知|结构(?:未知|不明)|设定不明|自定义|并非无限大|不是无限大|不符合原表|不符合D65/.test(raw);
+            const mismatched=claims.some(c=>!c.valid);
+            const specified=claims.find(c=>!c.valid) || claims[0];
+            const implied=!higher && !direct && !claims.length && !override && (anchor||apply||definition68);
+            const member=direct?{...memberInfo(members),range:override?'单体范围待确认':'无限大',valid:!override}:specified || (implied?standard:null);
+            const valid=!!member?.valid && !conflict && !override && !mismatched &&
+                (direct||implied||claims.some(c=>c.all));
+            const extra=context.some(line=>/(?:另有|另外|另一个|又|同时|以及|和|及)/.test(line)&&/多元宇宙/.test(line));
+            const distinct=MULTI_DISPUTE.test(raw) || extra || /(?:和|与|以及|、).*(?:多元宇宙|无限大宇宙)/.test(f.tail);
+            const basis=higher?'仅有相对边界':conflict?'作品给出的组成互相冲突':override?'作品另有定义或组成未明':
+                definition65?'D65 原表定义':direct?'原文明示无限集合':claims.length?'作品明示组成':anchor?'原表完整例句，按 D65 定义引用':
+                implied&&definition68?'D68 结构定义，按 D65 引用':implied?'原文明示按原表定义，引用 D65':'仅有名称，组成待确认';
+            return {groups,outer,member,valid,distinct,conflict,basis,definition68,
+                composition:claims.map(c=>c.line).join('；'),implied,anchor};
+        }
+
+        function multiverseTiming(f,lines) {
+            const prefix=f.head;
+            const one=/(?:^|[^\d零〇一二两三四五六七八九十百千万亿第])(?:一|1)击(?:瞬间|直接|彻底|就|便|即|内|在\w+秒内)*$/.test(prefix);
+            const instant=/瞬间(?:一击|1击|直接|彻底)?$/.test(prefix);
+            const before=[...lines.slice(0,f.i),prefix];
+            const prior=before.slice(-2).join('，');
+            const long=/(?:长时间(?:的)?蓄力|蓄力(?:了)?(?:很久|很长时间|长时间))(?:[零一二两三四五六七八九十百千半0-9.]+(?:秒|分钟|小时|天|年))?(?:完毕|完成)?(?:之?后)?(?:出手)?(?:，)?(?:他|她|再|便|然后)?(?:一|1)击(?:瞬间)?$/.test(prior)
+                && !/(?:没有|未|并非|无需|不用|不需要|不曾|没)(?:经过|进行)?长时间/.test(prior);
+            const records=lines.flatMap(c=>readTimedClause(c).records);
+            const charges=records.filter(r=>r.phase==='waiting'&&/蓄力/.test(r.original)).map(r=>r.original);
+            if (long) charges.unshift(prior.match(/长时间(?:的)?蓄力|蓄力(?:了)?(?:很久|很长时间|长时间)/)[0]);
+            const launchAt=records.filter(r=>r.phase==='launch').map(r=>r.original);
+            const delays=lines.filter(c=>/(?:后续|随后|之后|(?:秒|分钟|小时|天|年)后)(?:才)?(?:完成|毁灭|摧毁|瓦解)/.test(c));
+            const completion=records.filter(r=>r.phase==='completion').map(r=>r.original);
+            if (instant && !completion.includes('瞬间')) completion.push('瞬间');
+            const unique=a=>[...new Set(a)].join('、');
+            return {one,instant,long,delayed:delays.length>0,
+                charge:unique(charges)||'原文未注明',launch:one?'一击':'未明确一击',
+                launchAt:unique(launchAt)||'原文未注明',
+                finish:unique(completion.length?completion:delays)||'完成时点未明确',
+                time:unique([...charges,...records.map(r=>r.original),...(completion.length?[]:delays)])||'原文未注明'};
+        }
+
+        function multiverseDamage(f,lines,structure) {
+            const tail=f.tail.replace(/^(?:(?:组成|构成)的(?:整个)?集合|这个集合|这一集合|整个集合|中(?=的(?:有限分|[零一二两三四五六七八九十百千0-9]+(?:分之|\/|%))))/,'');
+            const individual=lines.find(c=>/(?:每(?:一)?个|逐个|各个)(?:无限大的?)?(?:宇宙|世界)(?:都|均|各自|分别|只|仅|是|的|被|遭到|受到)*(?:毁灭|摧毁|受损|破坏|损毁|影响|损失|[0-9]+\/|[零一二两三四五六七八九十百]+分之)|比例指(?:向)?每个/.test(c));
+            const portion=individual?.match(/(?:有限|[零一二两三四五六七八九十百千\d]+)分之[零一二两三四五六七八九十百千\d]+|\d+\/\d+|\d+%/);
+            const share=settingShare(portion?portion[0]:tail);
+            const token=share.proportion;
+            const explicitUnit=token==='有限分之一'||token==='一半'||share.ratio && (()=>{
+                const [n,d]=share.ratio.split('/').map(Number);
+                return Number.isSafeInteger(d/n)&&d/n>=2;
+            })();
+            const partial=lines.find((c,i)=>i!==f.i && /局部|一部分|未全毁|(?:仅|只)(?:有)?[零一二两三四五六七八九十0-9]+组|一半|未能全部|没有全毁|(?:实际|其实|最终)(?:上)?(?:只|仅)有.{1,8}个|部分受损|仅受损|只影响|只毁灭|仅毁灭|未能全毁|只是观察|未全部|其中.{0,10}(?:观察|无损|完好|未毁|受损)/.test(c));
+            const complete=!individual&&!partial&&/^(?:等等|整体|全部)?$/.test(tail);
+            const collection=!individual && structure.outer===1 && !share.rest && !!token;
+            const affected=individual?'单体分别受损 · '+(portion?.[0]||individual):partial?'后文限定 · '+partial:
+                share.selected?'集合中选取'+share.selected:token?(collection?'整个集合':'比例所指待确认')+' · '+token+(share.ratio&&share.ratio!==token?'（'+share.ratio+'）':''):
+                !/^(?:毁灭|摧毁)$/.test(f.verb)?'未明确整体毁灭':complete?'整体':'整体受损程度待确认';
+            return {complete,affected,individual,partial,collection,unit:!!explicitUnit,...(token?{proportion:token,ratio:share.ratio}:{}),
+                ...(share.selected?{selected:share.selected}:{})};
+        }
+
+        function readMultiverseExample(input) {
+            const raw=input.normalize('NFKC').replace(/\s+/g,'').replace(SETTING_LOCATION,place=>/^[在于]/.test(place)?'':place);
+            if (!/多元宇宙|高阶多元|无限多元以上|(?:无限|无穷)多?个(?:无限|无穷)大的?(?:宇宙|世界)|(?:无限|无穷)多个?宇宙.*每个宇宙|无限个宇宙.*每个宇宙/.test(raw)) return null;
+            const lines=metricClauses(raw);
+            const f=multiverseFrame(lines);
+            if (!f) return null;
+            const data=multiverseStructure(f,lines,raw);
+            const {outer,member,groups,implied,basis,composition}=data;
+            const timing=multiverseTiming(f,lines);
+            const damage=multiverseDamage(f,lines,data);
+            const {one,instant,long,charge,launch,launchAt,finish,time}=timing;
+            const action=f.verb;
+            const destroyed=/^(?:毁灭|摧毁)$/.test(action);
+            const qualifier=lines.slice(f.i+1).map(settingAfterword).find(Boolean);
+            let outcome=qualifier || settingOutcome(f.head,raw,f.line,action);
+            if (outcome==='actual' && timing.delayed) outcome='timing_pending';
+            if (outcome==='actual' && (damage.partial||/实际(?:上)?只(?:是)?(?:观察|影响|进入)|其实只是|只有部分/.test(raw))) outcome='ambiguous';
+            const info={example:true,multi:true,kind:'multiverse',target:f.target,action,one,instant,long,charge,launch,launchAt,finish,time,
+                quantity:f.direct?member.quantity:groups,groups,outer,innerQuantity:member?.quantity||'数量待确认',
+                range:member?.range||'单体大小未知',noun:member?.noun||'宇宙',basis,composition,implied,
+                structure:data.valid?'符合 D65 定义':data.conflict?'定义冲突，待确认':member&&!member.valid?'与 D65 不符或资料不足':'组成待确认',
+                outcome,effect:f.line,evidence:input.trim(),affectedCount:null,distinct:!data.distinct,
+                affected:damage.affected==='整体'&&outcome!=='actual'?'原句指向整体，未确认达成':damage.affected,
+                ...(damage.proportion?{proportion:damage.proportion,ratio:damage.ratio,proportionScope:damage.individual?'individual':damage.collection?'collection':'unknown'}:{}),
+                ...(damage.selected?{selected:damage.selected}:{}),needs:[]};
+            const pending=reason=>({...info,reason,needs:[reason]});
+            const lookup=(row,index,reason)=>({...pending(reason),lookup:'D'+row,lookupTitle:MULTIVERSE_ROWS[row].title,
+                quote:MULTIVERSE_ROWS[row].examples[index],line:index+1});
+            const match=(row,index,reason,rule='')=>{
+                const ref=MULTIVERSE_ROWS[row];
+                return {...info,cell:'D'+row,line:index+1,quote:ref.examples[index],rank:ref.title+' · 设定参考',
+                    reason,...(rule?{countRule:rule}:{})};
+            };
+            if (f.higher) return lookup(69,0,'原表只给出相对位置，精确结构与归档边界待确认。');
+            if (!action) {
+                if (data.definition68 || outer==='infinite'&&!composition&&!f.direct)
+                    return lookup(68,1,'仅查原表结构定义。作品中的组成和实际达成需分别核对。');
+                if (f.direct || data.valid || raw==='多元宇宙')
+                    return lookup(65,2,'仅查原表定义。原文没有明确毁灭表现，实际达成待确认。');
+                return pending('已保留外层组数。请确认每组组成和实际发生的动作。');
+            }
+            if (outcome!=='actual') return pending('实际达成或时间条件待确认。');
+            if (!destroyed) return pending('已识别'+action+'，未确认整体毁灭。');
+            if (data.distinct) return pending('组间存在重名、包含或指代冲突，请核对实际相异组数。');
+            if (!outer || f.between && !/^(?:全部|整个|了)$/.test(f.between))
+                return pending('请核对明确的外层组数、对象名称及作用范围。');
+            if (!data.valid) return pending('请核对每组组成。D65 要求每组包含无限个宇宙或世界，每个均无限大。');
+            if (damage.individual) return pending('这里的比例指每个单体，不能当作整个集合的受损比例。');
+            if (!one) return pending('缺少原文明示的一击条件。');
+            const world=member.noun==='世界'?1:0;
+            if (damage.collection && damage.unit)
+                return match(64,2+world,'一击毁灭的是整个集合的有限分之一，无法据此推算受损个数。');
+            if (!damage.complete) return pending('请确认毁灭的是整个集合，或明确一个集合受损的单位分数。');
+            if (outer===1&&long)
+                return match(64,world,instant?'项目规则 · 同时满足长时间蓄力与瞬间完成，优先引用 D64，保留 D65 的瞬间完成依据。':'原文明示长时间蓄力后以一击完成。原表没有给出秒数门槛。');
+            if (!instant) return pending('缺少原文明示的瞬间完成条件。具体蓄力时长不能代替“长时间”或“瞬间”。');
+            if (outer===1) return match(65,world,'一击瞬间整体毁灭一个符合 D65 的集合。');
+            if (outer==='infinite') return match(68,0,'外层和组内数量均为无限，分层列示。');
+            if (outer<3) return pending('原表未给出两个多元宇宙的项目档位。');
+            const row=outer>=10?67:66;
+            const n=row===66?3:10;
+            const rule=outer===n?'':row===66?'3–9 组':'10 组及以上的明确有限组数';
+            return match(row,0,rule?'项目门槛推导 · 由原表 '+n+' 组例句扩展到'+rule+'。':'与原表 '+n+' 组的例句对应。',rule);
+        }
+
+        function multiverseRows(s) {
+            const row=s.cell||s.lookup;
+            if (row==='D69') return [
+                ['setting-rank','层级依据','层级待确认'],
+                ['setting-state','达成状态',exampleState(s)],
+                ['setting-cell','原表出处',exampleSource(s)],
+                ['catalog','表内名称',s.lookupTitle],
+                ['setting-target','查询内容',s.target],
+                ...(s.action?[['setting-time','原文明示时间',s.time]]:[])
+            ];
+            return [
+                ['setting-rank','层级依据',s.rank??'层级待确认'],
+                ['setting-state','达成状态',exampleState(s)],
+                ['setting-target','作用对象',s.target],
+                ['setting-quantity','目标数量',s.quantity],
+                ['outer','外层组数',s.groups],
+                ['inner','每组数量',s.innerQuantity==='数量待确认'?s.innerQuantity:s.innerQuantity+s.noun],
+                ['setting-range','单体范围',s.range],
+                ['structure','组成核对',s.structure],
+                ['definition','定义来源',s.basis],
+                ...(s.composition?[['claims','作品原文',s.composition]]:[]),
+                ...(!s.distinct?[['unique','相异组数','存在重名、包含或指代冲突，待核对']]:[]),
+                ['setting-cell','原表出处',exampleSource(s)],
+                ...(s.lookup?[['catalog','表内名称',s.lookupTitle+' · 仅查说明']]:[]),
+                ['setting-proportion','原文作用比例',s.affected],
+                ...(s.proportion||s.proportionScope?[['affected-count','受损个数','未知，未作推算']]:[]),
+                ['charge','发动前蓄力',s.charge],
+                ['setting-one','一击条件',s.launch],
+                ['launch-at','出手时点',s.launchAt],
+                ['finish','完成时点',s.finish],
+                ['setting-time','原文明示时间',s.time],
+                ...(s.countRule?[['count-rule','项目门槛',s.countRule]]:[]),
+                ...(row!=='D69'&& (s.structure==='符合 D65 定义'||row==='D68'||row==='D65')?
+                    [['definition65','原表定义','Sheet3 D65 · '+MULTI_DEFINITION],['note65','E65 备注',MULTIVERSE_ROWS[65].note+'（仅列原文）']]:[]),
+                ...(row==='D68'?[['note68','E68 备注',MULTIVERSE_ROWS[68].note+'（仅列原文）']]:[])
+            ];
+        }
+
+        function readUniverseExample(input) {
+            const multiverse = readMultiverseExample(input);
+            if (multiverse) return multiverse;
+            const original = input.normalize('NFKC').replace(/\s+/g,'');
+            if (!/宇宙|世界|无限维度/.test(original)) return null;
+            const clauses = metricClauses(original);
+            for (const clause of clauses) {
+                const line = clause.replace(/[。.!?]+$/,'');
+                const dimension = line.match(/(?:底层无限大(?:但层差有限)?的?)?无限维度/);
+                const found = dimension || line.match(SETTING_BODY);
+                if (!found) continue;
+                const [target,count='',scopeWord='',noun='维度'] = found;
+                const scope = scopeWord.replace('可观测范围','可观测');
+                const before = line.slice(0,found.index);
+                const after = line.slice(found.index+target.length);
+                // “将……瞬间毁灭”中的动作落在对象之后。
+                const inverted = /(?:将|把)$/.test(before) && after.match(/^(瞬间)?(毁灭|摧毁)(?:了)?$/);
+                const tail = inverted ? '' : after;
+                const share = settingShare(tail);
+                // 例如“在十个宇宙中摧毁月球”。地点和其中的子目标仍由旧流程解析。
+                if (!share.selected && /^(?:中|里|内|之中)/.test(tail) ||
+                    /(?:多元|高阶|可观察|平行|其他|无数|无限个多元)$/.test(before)) continue;
+                const verb = before.match(SETTING_ACTION);
+                const action = inverted ? inverted[2] : verb?.[0] ?? '';
+                const prefix = inverted ? before.slice(0,-1)+(inverted[1] ?? '') : verb ? before.slice(0,verb.index) : before;
+                const between = verb ? before.slice(verb.index+action.length).replace(/^了/,'') : '';
+                const qualifiesAll = !scope && !!count && clauses.some(c=>new RegExp(
+                    '^(?:每个|每一个|各个|所有)'+noun+'(?:的大小|的范围|在空间上)?(?:都|均|各自)?(?:是|为|有)?(?:一个)?(?:无限大|空间无限)[。.]?$').test(c));
+                const unlimited = /^(?:无限|无穷)大$/.test(scope) || qualifiesAll;
+                const infiniteCount = /^(?:无限|无穷)(?:多)?个$/.test(count);
+                const numeric = count && new RegExp('^'+SETTING_INT+'个$').test(count) ? parseMeasurementNumber(count.slice(0,-1)) : null;
+                const single = unlimited && (!count || numeric===1);
+                if (!dimension && !count && !unlimited) continue;
+                if (!dimension && numeric===1 && !unlimited && !share.proportion && !share.selected) continue;
+                if (/^(?:结构|纤维|尺度|群|集合|观|线|模型)/.test(tail)) continue;
+                const quantity = dimension ? '无限维度（非宇宙个数）' : single ? '一个' : count;
+                const range = dimension ? (target.includes('底层无限大')?'底层无限大':'底层范围待确认')+
+                    (target.includes('层差有限')?'，层差有限':'，层差待确认') : qualifiesAll ? original.match(SETTING_QUALIFIER)?.[0] ?? '原文明示每个'+noun+'均无限大' : unlimited ? '原文限定单体为无限大' :
+                    scope==='可观测' ? '原文限定为各自的可观测范围，实际边界待确认' :
+                    original.match(SETTING_QUALIFIER)?.[0] ?? '单体大小未知';
+                const effect = action ? clause : '实际作用待确认。原句只提供对象范围。';
+                const correction = clauses.find(c=>c!==clause && SETTING_CORRECTION_SCOPE.test(c) &&
+                    /(?:只|仅)(?:是|有)?被?(?:观察|进入|影响|穿越|受损|破坏)|未(?:能|曾)?(?:完成|毁灭|摧毁)|只损|仅损|分之|%|受损|局部|部分|(?:并非|不是|并不都是|不全是)无限大|范围未知|大小未知|可观测宇宙/.test(c));
+                const delayed = clauses.some(c=>c!==clause && /(?:(?:秒|分钟|小时|天|年)后(?:才)?|^(?:后续|之后|随后)才)(?:完成|毁灭|摧毁|瓦解)/.test(c));
+                const qualifier = settingAfterword(clauses[clauses.indexOf(clause)+1]);
+                const outcome = qualifier || (correction ? 'ambiguous' : delayed ? 'timing_pending' : settingOutcome(prefix,original,clause,action));
+                const destroyed = /^(?:毁灭|摧毁)$/.test(action);
+                const one = /(?:^|[^\d零〇一二两三四五六七八九十百千万亿第])(?:一|1)击/.test(prefix);
+                const instant = /瞬间$/.test(prefix) || /瞬间(?:一|1)击$/.test(prefix);
+                const short = /短时间(?:之)?内$/.test(prefix);
+                const time = clauses.flatMap(c=>readTimedClause(c).records).map(r=>r.original);
+                if (short) {
+                    time.push(prefix.match(/短时间(?:之)?内$/)[0]);
+                    time.sort((a,b)=>original.indexOf(a)-original.indexOf(b));
+                }
+                const isChoice = !!share.selected;
+                const incomplete = /部分|局部|少量|一角|半个|一半|表面|其中|只毁灭|仅毁灭/.test(tail) || /部分|局部|其中|一半/.test(between);
+                const exact = !between && !/(?:第|至少|至多|约|超过|不满|不到|多于|少于|将近|大概|近似|最多|最少)$/.test(before) &&
+                    !/^(?:约|至少|至多|大约|第|近|超过)/.test(share.rest) &&
+                    (dimension || !count || infiniteCount || Number.isSafeInteger(numeric) && numeric>0);
+                const complete = !isChoice && !share.proportion && !incomplete && /^(?:等等|全部|整体)?$/.test(tail);
+                const r1 = cosmicTableKey(input)==='infinite';
+                const affected = correction ? '后文限定 · '+correction : isChoice ? '集合中仅涉及'+share.selected+'，单体受损比例未说明' :
+                    share.proportion ? (single?'单体局部':'比例所指待确认')+' · '+share.proportion+(share.ratio?'（'+share.ratio+'）':'') :
+                    !action || !destroyed && !r1 ? '未明确整体毁灭' :
+                    !complete ? '整体受损程度待确认' : outcome==='actual' ? '整体' : '原句指向整体，未确认达成';
+                const info = {example:true,kind:dimension?'infinite-dimensions':single?'single-infinite':'universe-collection',
+                    target,quantity,range,noun,action,one,instant,short,time:[...new Set(time)].join('、')||'原文未注明',
+                    effect,outcome,evidence:input.trim(),affected,r1,
+                    ...(isChoice?{selected:share.selected}:{}),...(share.proportion?{proportion:share.proportion,ratio:share.ratio}:{}),
+                    needs:[]};
+                // 无新锚点的旧版单体入口仍按 R1 引用第 56 档，不能擅补“一击”或“瞬间”。
+                const entry = (row,index) => {
+                    const item = UNIVERSE_EXAMPLES[row];
+                    info.cell = 'D'+row;
+                    info.line = index+1;
+                    info.quote = item.examples[index];
+                    info.rank = r1 ? '单体宇宙级' : item.title+' · 设定参考';
+                    info.reason = r1 && !(one && instant) ? '沿用 R1 第 56 档入口。未补写原句中缺少的击数或时间。' :
+                        row===60 && short ? '原文明示短时间内完成。源表没有定义具体秒数。' :
+                        '对应原表例句，仅作设定参考，不折算为能量。';
+                    return info;
+                };
+                const pending = reason=>({...info,reason,needs:[reason]});
+                if (outcome!=='actual') return pending('请核对原文是否实际达成，不能据此认定整体毁灭。');
+                if (r1) return entry(61,0);
+                if (!destroyed) return pending(action ? '已识别'+action+'，未确认整体毁灭。' : '请补充实际动作、作用范围与完成状态。');
+                if (isChoice) return pending('这是集合中的对象选择，不能当作单个宇宙的受损比例。');
+                if (!exact) return pending('对象数、作用对象或范围有歧义，请给出准确数量和作用范围。');
+                if (share.proportion || incomplete) {
+                    if (!single || noun!=='宇宙' || share.rest) return pending('请明确受损比例所指的单个无限大宇宙及实际受损部分。');
+                    if (!share.unitShare) return pending('单体比例不明确或未对应 D60 的单位分数示例。请核对实际受损比例。');
+                    if (!one) return pending('D60 的局部例句还需要明确一击达成。');
+                    return entry(60,0);
+                }
+                if (!complete) return pending('请确认毁灭的是每个对象的整体，且原句没有其他目标或限定。');
+                if (single && noun==='宇宙' && short) return entry(60,1);
+                if (dimension && !/底层无限大但层差有限的无限维度/.test(target))
+                    return pending('D61 维度例句要求底层无限大且层差有限。');
+                if (!dimension && !(infiniteCount && scope==='可观测' && noun==='宇宙') && !unlimited)
+                    return pending(scope==='可观测' ? '单体是可观测范围，有限个可观测宇宙不对应 D61 的无限个。' : '请明确每个对象是否无限大，不能由对象数量推定单体范围。');
+                if (infiniteCount && unlimited) return pending('无限个无限大对象与无限个可观测宇宙分开记录，多元宇宙规则待核对。');
+                if (!dimension && !single && !infiniteCount && numeric<3)
+                    return pending('已保留对象数。当前没有两个对象对应的项目档位。');
+                if (!one || !instant) {
+                    const missing = [!one?'一击':'',!instant?'瞬间':''].filter(Boolean).join('、');
+                    return pending('缺少原文明示的'+missing+'条件。不能从具体秒数推定瞬间或短时间。');
+                }
+                if (dimension) return entry(61,3);
+                if (infiniteCount) return entry(61,2);
+                if (single) return entry(61,noun==='世界'?1:0);
+                const row = numeric>=10 ? 63 : 62;
+                const ranked = entry(row,noun==='世界'?1:0);
+                const anchor = row===62 ? 3 : 10;
+                if (numeric!==anchor) {
+                    ranked.countRule = row===62 ? '3–9 个' : '10 个及以上的有限数量';
+                    ranked.reason = '以原表的'+anchor+'个例句为锚点，按项目数量门槛（'+ranked.countRule+'）判定。其他达成条件沿用原表例句。';
+                }
+                return ranked;
+            }
+            return null;
+        }
+
+        function settingAtState(setting,outcome) {
+            if (!setting.example) return {...setting,outcome};
+            const {rank,cell,line,quote,countRule,...rest} = setting;
+            return {...rest,outcome,affected:setting.affected==='整体'?'原句指向整体，未确认达成':setting.affected,
+                reason:SETTING_STATE[outcome]+'，不认定已达成该条设定参考。'};
+        }
+
+        function exampleState(s) {
+            if (s.multi && s.outcome==='unspecified') return '实际达成待确认';
+            if (s.lookup && s.outcome==='actual') return '待核实，未认定层级';
+            if (s.outcome!=='actual') return SETTING_STATE[s.outcome] ?? '待确认';
+            if (s.rank) return '原文明示达成';
+            if (s.action && !/^(?:毁灭|摧毁|破坏)$/.test(s.action)) return '已'+s.action+'，未确认毁灭';
+            return '原文描述已发生的作用，层级待确认';
+        }
+
+        function exampleSource(s) {
+            if (s.lookup) return 'Sheet3 '+s.lookup+' · 仅查说明';
+            if (s.multi && !s.cell) return 'Sheet3 D64–D69 · 未匹配';
+            return s.cell ? 'Sheet3 '+s.cell+' · 例句 '+s.line+(s.countRule?' · 项目门槛推导':'') : 'Sheet3 D60–D63 · 未匹配';
+        }
+
+        function exampleRows(s) {
+            if (s.multi) return multiverseRows(s);
+            return [
+                ['setting-rank','层级依据',s.rank ?? '层级待确认'],
+                ['setting-state','达成状态',exampleState(s)],
+                ['setting-target','作用对象',s.target],
+                ['setting-quantity','目标数量',s.quantity],
+                ['setting-range','单体范围',s.range],
+                ['setting-cell','原表出处',exampleSource(s)],
+                ...(s.selected ? [['setting-selected','集合中选取',s.selected]] : []),
+                ['setting-proportion','原文作用比例',s.affected],
+                ['setting-one','一击条件',s.one?'原文明示':'未明确一击'],
+                ['setting-time','原文明示时间',s.time],
+            ];
+        }
+
+        function exampleBasis(s) {
+            return '<section class="rule-basis setting-proof"'+(s.multi?' data-multiverse="true"':'')+' aria-label="高阶设定依据">'+assessmentRows(exampleRows(s))+
+                (s.quote?'<blockquote>《论战量级表第三版》 · '+exampleSource(s)+'<br>'+escapeDetails(s.quote)+'</blockquote>':'')+
+                '<p>'+escapeDetails(s.reason)+'</p>'+
+                (!s.multi && s.effect!==s.evidence && s.action?'<p>原文作用 · '+escapeDetails(s.effect)+'</p>':'')+
+                (s.evidence!==s.quote?'<p>原句 · '+escapeDetails(s.evidence)+'</p>':'')+
+                '<p>高阶设定参考不计入累计输出、功率或一秒实绩。</p></section>';
+        }
+
         function readHighSetting(text) {
+            const example = readUniverseExample(text);
+            if (example) return example;
             const normalized = text.normalize('NFKC').replace(SETTING_LOCATION,'');
             const clauses = metricClauses(normalized);
             for (const clause of clauses) {
@@ -3988,6 +4975,7 @@
         }
 
         function highSettingBasis(setting) {
+            if (setting?.example) return exampleBasis(setting);
             if (!setting) return '';
             return '<section class="rule-basis" aria-label="设定依据">'+assessmentRows([
                 ['setting-state','表现状态',SETTING_STATE[setting.outcome] ?? '待确认'],
@@ -4002,7 +4990,236 @@
                 setting.needs.map(item=>'<li>'+escapeDetails(item)+'</li>').join('')+'</ul></section>';
         }
 
+        // 证据先按原文分组。标点只提供边界，孤立的能量、倍率或时间不能自行把假设变为实绩。
+        const ACTUAL_MARK = /^(?:(?:但(?:是)?|然而|不过|而|随后|后来)\s*)?(?:实际测得|实际记录|实际(?:上)?|实测|已确认|事实是|明确记录)\s*(?:为|是|[:：])?\s*/;
+        const ATTACK_START = /(?:打出|挥出|轰出|共命中|攻击了|出手了)|^(?:一击|单击)(?:的)?(?:等效|能量|实际|实测)/;
+        const OTHER_SCOPE = /^(?:而?另(?:外)?(?:一|一个)?(?:段|击|次|场|个目标)|前一击|上一击|之前(?:的)?一击|先前(?:的)?一击|此前(?:的)?一击|此前的|其他(?:攻击|目标)|该数值归属不明|指代不明)/;
+        const SCOPE_STATE = {hypothetical:'假设条件',unverified:'未证实转述',failed:'未达成',near:'接近达成',
+            pending:'归属待确认',repeat:'疑似重复记录',actual:'实际表现'};
+        function clauseState(line) {
+            if (FEAT_REPORTED.test(line) || /传闻|未经证实|尚未证实|未证实|听说/.test(line)) return 'unverified';
+            if (FEAT_HYPOTHETICAL.test(line) || /^(?:若(?:是|有|在|把|一|可|未|要)|假定|假想|设想|条件是)/.test(line)) return 'hypothetical';
+            if (physicalAction(line)) {
+                if (/(?:没能|未能|没有|不能|无法|未曾|尚未|并未|从未|未(?!知|注明|给出|说明|提及)|没)/.test(line)) return 'failed';
+                if (/差点|差一点|几乎|险些/.test(line)) return 'near';
+                if (/^(?:若|要想|假定)/.test(line)) return 'hypothetical';
+            }
+            const event = inspectFeatClause(line);
+            if (['near','failed'].includes(event?.outcome)) return event.outcome;
+            if (/(?:没能|未能|没有|不能|无法|未曾|尚未|并未|未|没)\s*(?:在[^，；]{1,18}|[^，；]{1,15}(?:秒|分|分钟|小时|天)内?)?(?:打出|挥出|轰出|出手|攻击|输出|达到|完成|一击等效)/.test(line)) return 'failed';
+            if (/(?:差点|差一点|几乎|险些)(?:就)?(?:打出|挥出|轰出|输出|达到)/.test(line)) return 'near';
+            return '';
+        }
+
+        function bindEvidence(raw) {
+            const fragments = stageClauses(raw);
+            // 句尾转述限定同样约束它前面的设定，防止把“尚未证实”分离为其他事件。
+            for (let i=1;i<fragments.length;i++) {
+                const prev=fragments[i-1], qualifier=fragments[i];
+                if (!/宇宙|世界|无限维度/.test(prev.text)) continue;
+                const state=settingAfterword(qualifier.text);
+                if (state) {
+                    prev.settingQualifier=state;
+                    // 组成说明夹在动作与后置限定之间时，两者属于同一条设定证据。
+                    for (let j=i-1;j>0;j--) {
+                        const part=fragments[j].text, prior=fragments[j-1];
+                        if (!/每组|每个多元宇宙|每个宇宙|由.*组成/.test(part) || SETTING_ACTION.test(part) ||
+                            !/多元宇宙|无限大宇宙|无限大世界/.test(prior.text)) break;
+                        prior.settingQualifier=state;
+                    }
+                }
+            }
+            let state = 'actual', group = -1, action = '', hasVolley = false, directStrike = false;
+            let physical = '';
+            const accepted = [], excluded = [];
+            for (const row of fragments) {
+                const line = row.text;
+                const qualifier = row.settingQualifier ?? clauseState(line);
+                const marker = line.match(ACTUAL_MARK)?.[0] ?? '';
+                const content = marker && !(physical && EXPRESSED_FEAT_ENERGY.test(line) && !ATTACK_START.test(line)) && /^(?:恰好|正好|用时|在|于|一击|单击|每击|打出|挥出|轰出|攻击|蓄力|等|[+\d一二两三四五六七八九十半])/.test(line.slice(marker.length)) ?
+                    line.slice(marker.length) : line;
+                const event = inspectFeatClause(content);
+                const volley = METRIC_VOLLEY.test(content);
+                const direct = /^一击(?:的)?(?:等效|能量|实测能量|实际能量)/.test(content);
+                const measured = !!marker && (EXPRESSED_FEAT_ENERGY.test(line) || readReportedAttackTotal(content)) &&
+                    /^(?:[+\d一二两三四五六七八九十半]|输出|累计输出|本段|本次|等效能量)/.test(line.slice(marker.length));
+                const motion = action.includes('太阳系') && !IMPACT_VERB.test(content) ? '' : physicalAction(content);
+                const anchor = event || motion || ATTACK_START.test(content) || measured;
+                const boundary = row.group !== group;
+                if (qualifier) state = qualifier;
+                else if (!(state === 'pending' && physical && !boundary && !motion) && (marker && anchor ||
+                    boundary && anchor && !/^(?:就|则|将|可|能|会|还会|才|也能|才能)/.test(line) ||
+                    /^(?:随后|后来|但(?:是)?|然而|其实)/.test(line) && anchor)) state = 'actual';
+                // 保留旧的「没能…，只摧毁了…」作用域和终态校验。
+                if (state === 'failed' && !qualifier && event?.correction && !marker) state = 'actual';
+                if (state === 'actual' && accepted.length && (OTHER_SCOPE.test(line) ||
+                    action && /^(?:参照|参考|引用)(?:另|上|前|先前|此前)/.test(line) && !endingCues(raw).length)) state = 'pending';
+                // 独立段落的游离数值不作本次质量覆盖，也不作实测输出。
+                if (state === 'actual' && motion && !physical && !action) {
+                    for (let i=accepted.length-1;i>=0;i--) {
+                        const prev = accepted[i];
+                        if (prev.anchor || /^(?:本次|该次|该击|撞击体|撞击速度|实际转化质量)/.test(prev.text)) continue;
+                        if ((prev.group!==row.group || /^(?:另一|另外|其他|此前|先前|之前|原先)/.test(prev.text)) &&
+                            /质量|速[度率]|能量|(?:kg|m\s*\/\s*s|千克|公斤|米每秒|吨|焦耳|\d\s*J)/i.test(prev.text)) {
+                            accepted.splice(i,1);
+                            excluded.push({...prev,state:'pending'});
+                        }
+                    }
+                }
+                if (state === 'actual' && physical && !motion && (
+                    /^(?:另[一外]|其他|再有|上次|上回|上一次|其余|第二个|之前|此前|先前|原先)/.test(line) ||
+                    EXPRESSED_FEAT_ENERGY.test(line) && (/结合能|自引力能|储能|消耗|自身|另一个|别的/.test(line) ||
+                        Object.keys(CELESTIAL_NAMES).some(name=>line.includes(name))))) state = 'pending';
+                // 后一个独立动作及其参数不能借用前一个事件的主语或能量。
+                if (state === 'actual' && (motion && (physical || action || directStrike || hasVolley && boundary) ||
+                    physical && (event || direct || volley || /^(?:又一击|第二击|下一击|随后又|再一次)/.test(line) ||
+                    boundary && EXPRESSED_FEAT_ENERGY.test(line) && !/^(?:本次|该次|这次|该击|此次)/.test(line)))) state = 'pending';
+                if (state === 'actual' && action && !event && EXPRESSED_FEAT_ENERGY.test(line)) {
+                    const named = Object.keys(CELESTIAL_NAMES).find(name=>line.startsWith(name));
+                    if (named && !action.includes(named)) state = 'pending';
+                }
+                if (state === 'actual' && ((volley && hasVolley && (boundary || marker || /^(?:又|再|随后|然后)/.test(line))) ||
+                    direct && directStrike || (boundary || marker) &&
+                    (directStrike && (volley || event) || direct && (hasVolley || action) || volley && action))) {
+                    state = accepted.some(item=>item.content === content) ? 'repeat' : 'pending';
+                }
+                if (state === 'actual') {
+                    if (event) action = event.target;
+                    if (motion) physical = motion;
+                    hasVolley ||= volley;
+                    directStrike ||= direct;
+                }
+                const item = {...row,content,state,anchor:!!anchor,marker:!!marker,measured};
+                (state === 'actual' ? accepted : excluded).push(item);
+                group = row.group;
+            }
+            const confirmed = accepted.some(row=>row.anchor || row.marker && EXPRESSED_FEAT_ENERGY.test(row.text) ||
+                readReportedAttackTotal(row.content) || /^(?:本段|实测|实际)(?:能量|输出)/.test(row.text));
+            const correction = excluded.length && excluded.every(row=>row.state === 'failed') &&
+                accepted.length && inspectFeatClause(accepted[0].text)?.correction && !accepted[0].marker;
+            const use = confirmed && !correction && (excluded.length || accepted.some(row=>row.content !== row.text));
+            const parts = use ? accepted : fragments;
+            const selected = use ? parts.map(row=>row.content).join('，') : raw;
+            return {raw,selected,parts,excluded:use ? excluded : [],measured:accepted.some(row=>row.measured),
+                inactive:!confirmed && excluded.length ? excluded[0].state : '',
+                uncertain:!!use && excluded.some(row=>['repeat','pending'].includes(row.state))};
+        }
+
+        function scopeBasis(scope) {
+            if (!scope?.excluded.length) return '';
+            return '<section class="feat-time-basis"><b>事件与原文依据</b><p>采纳 · '+escapeDetails(scope.selected)+'</p>'+
+                stageEvidenceList(scope.excluded.map(row=>SCOPE_STATE[row.state]+' · '+row.source))+
+                '<p>以上未采纳片段不参与落档、计时或累计。</p></section>';
+        }
+
+        // 先分离出手之前的片段，再把紧靠出手动词的窗口交给统一时长解析。
+        function attackWindowHead(head) {
+            const raw = head.trim().replace(/^(?:实测|实际(?:上)?)\s*/, '');
+            const records = readTimedClause(raw).records;
+            let rest = raw;
+            for (const r of records) {
+                if (r.phase !== 'waiting' && r.kind !== 'after' && r.phase !== 'launch') break;
+                const end = rest.indexOf(r.original);
+                if (end < 0) break;
+                const size = end+r.original.length;
+                rest = rest.slice(size).trimStart();
+            }
+            const attack = rest.replace(/^(?:(?:之?后|才|再|随即|开始|立即|发动(?:攻击)?|出手|攻击(?:持续|用时|历时)|在)\s*)+/, '');
+            return attack;
+        }
+
+        function metricTiming(sources, evidence) {
+            const records = [];
+            for (const source of sources) {
+                const line = numericWidth(source);
+                const match = line.match(METRIC_VOLLEY);
+                const duration = evidence.find(row=>row.field === 'duration' && row.clause === source)?.value;
+                if (duration) records.push({phase:'process',kind:metricExact(duration)?'exact':duration.max===null?'lower':duration.min===0?'upper':'range',
+                    label:formatMetricBounds(duration,'秒'),clause:source,original:source,bounds:duration});
+                if (SAME_STRIKE_RATE.test(line) || /^(?:可|能|能够)(?:持续|维持|保持)/.test(line)) continue;
+                for (const record of readTimedClause(source).records) {
+                    if (record.phase === 'unassigned' && record.kind === 'after' && (match || /后$/.test(line))) record.phase = 'waiting';
+                    if (record.phase === 'unassigned' && match && record.kind === 'instant') record.phase = 'launch';
+                    if (record.phase === 'launch' && /^第/.test(line)) record.kind='point';
+                    if (['waiting','launch','completion'].includes(record.phase) &&
+                        !(duration && record.phase === 'completion' && METRIC_PERIOD.test(line))) records.push(record);
+                }
+                if (/^(?:第\s*)?[^，]*?(?:时|后|才)(?:发动|出手)/.test(line) && !records.some(r=>r.phase==='launch' && r.clause===source))
+                    records.push({phase:'launch',kind:'point',original:source,clause:source});
+            }
+            return records;
+        }
+
+        function additionalTimeRows(metrics) {
+            return (metrics?.timing ?? []).filter(r=>r.phase !== 'process').map(r=>[
+                r.phase,r.preparation ? '发动前蓄力' : r.phase === 'launch' ? '发动时点' : TIME_STAGES[r.phase],
+                r.phase === 'completion' || r.kind === 'point' ? r.clause :
+                    r.phase === 'waiting' && /^(?:蓄力|等)/.test(r.original) ? r.original.replace(/^(?:蓄力|等待|等)了?\s*/,'').replace(/之?后$/,'') : r.original]);
+        }
+
         function assessWithTimeline(text, chosenMethod) {
+            const scope = bindEvidence(text);
+            if (scope.inactive && physicalAction(text)) {
+                const state = scope.inactive;
+                const message = METRIC_STATE[state] ?? '请补充可确认的实际表现。';
+                return {raw:null,schema:null,warnings:[{code:'feat_pending',outcome:state,input:text,message}],nonPhysical:false,
+                    timeline:{text,state,records:[],conditions:metricClauses(text),message}};
+            }
+            // 同一表现的多项明示值先核对整词换算，冲突时不擅取首项。
+            const declared = metricClauses(scope.selected).map(line=>line.match(FEAT_RESULT_ENERGY)?.[1]).filter(Boolean);
+            if (declared.length>1 && !scope.inactive && !endingCues(scope.selected).length) {
+                const bounds = declared.map(token=>energyReading(token).bounds);
+                if (!bounds.every(value=>sameBounds(value,bounds[0]))) {
+                    const message = '同一表现有多项能量声明，请确认各自的归属和范围。';
+                    return {raw:null,schema:null,warnings:[{code:'feat_pending',outcome:'ambiguous',input:text,message}],
+                        nonPhysical:false,timeline:{text,state:'ambiguous',records:[],conditions:declared,message}};
+                }
+            }
+            const result = assessObservation(scope.selected,chosenMethod);
+            return applyEvidence(result,scope);
+        }
+
+        function applyEvidence(result,scope) {
+            const text = scope.raw;
+            const {metrics,schema,timeline} = result;
+            const inactive = scope.inactive;
+            if (inactive && (schema || result.warnings[0]?.bounds || !metrics && !result.warnings.length) &&
+                !tierData.some(row=>row.desc === text.trim())) {
+                const message = METRIC_STATE[inactive] ?? '请明确实际发生的表现。';
+                return {schema:null,raw:null,nonPhysical:false,warnings:[{code:'feat_pending',outcome:inactive,input:text,message}],
+                    timeline:{text,state:inactive,records:[],conditions:metricClauses(text),message}};
+            }
+            if (metrics) {
+                metrics.acceptedInput = scope.selected;
+                metrics.input = text;
+                if (inactive && ['actual','cumulative'].includes(metrics.state)) {
+                    metrics.state = inactive;
+                    metrics.values = {};
+                    metrics.notes = [];
+                    metrics.modifiers = [];
+                    metrics.conversions = [];
+                }
+                if (['actual','cumulative'].includes(metrics.state)) metrics.timing = metricTiming(metricClauses(scope.selected),metrics.evidence);
+            }
+            if (scope.selected === text && !scope.measured) return result;
+            result.scope = scope;
+            if (metrics) metrics.scope = scope;
+            if (schema) schema.reasoningChain.input.text = text;
+            if (timeline) timeline.text = text;
+            if (result.warnings[0]?.input) result.warnings[0].input = text;
+            if (scope.excluded.length && !metrics) {
+                result.timeline ??= {state:'actual',text,records:[],conditions:[]};
+                result.timeline.scopeEvidence = scope;
+            }
+            if (scope.uncertain) {
+                const message = '另有片段归属待确认或疑似重复。仅列可确认部分，请分段核对。';
+                if (metrics) metrics.notes.push(message);
+                else result.warnings.push({code:'scope_note',message});
+            }
+            return result;
+        }
+
+        function assessObservation(text, chosenMethod) {
             const exactTable = tierData.some(row=>row.desc === text.trim());
             // 转述句里的统计可能是条件，交由表现判定先选择实际事件。
             const claims = FEAT_REPORTED.test(text) && readFeatClauses(text).events.some(event=>event.outcome === 'unverified');
@@ -4014,7 +5231,8 @@
                 /碎块|碎片|残骸|逃逸|物质|行星|天体|星球|球壳|实心球/.test(text) || Object.keys(CELESTIAL_NAMES).some(name=>text.includes(name)) &&
                     !/太阳系|银河系|星系团|星系群/.test(text));
             const cues = exactTable ? [] : thermalEndingCues(text,shellEndingCues(text,existingCues));
-            const prepared = prepareFeatTiming(text, cues.length > 0 || ENDING_DENIED.test(text));
+            const motion = !exactTable && !chosenMethod && physicalAction(text);
+            const prepared = prepareFeatTiming(text, !!motion || cues.length > 0 || ENDING_DENIED.test(text));
             const read = readEndingFeat(readFeatClauses(prepared.text), cues);
             if (modelAttack) applyModelAttackEvidence(prepared, read, modelAttack);
             const feat = judgeFeat(prepared.text, read);
@@ -4027,7 +5245,7 @@
                 timingIssue(records) || temporalTargetIssue(records, read.clauses, read.events);
             let state = feat?.warning?.outcome ?? 'actual';
             let warning = feat?.warning;
-            if (!warning && setting && ['hypothetical','failed','near'].includes(setting.outcome)) {
+            if (!warning && setting && ['hypothetical','failed','near','unverified','ambiguous','ongoing','timing_pending'].includes(setting.outcome)) {
                 state = setting.outcome;
                 warning = {code:'feat_pending',outcome:state,message:SETTING_STATE[state]+'。请核对实际结果。'};
             }
@@ -4044,7 +5262,7 @@
                 state = 'timing_pending';
                 warning = { code:'feat_pending', outcome:state, input:text, message:issue };
             }
-            const timeline = initialTimeline && {...initialTimeline,state,message:issue};
+            let timeline = initialTimeline && {...initialTimeline,state,message:issue};
             if (timeline && state === 'hypothetical') {
                 timeline.conditions = metricClauses(text).filter(line=>EXPRESSED_FEAT_ENERGY.test(line)).map(line=>line.trim());
             }
@@ -4055,23 +5273,40 @@
                 const model = inspectExplicitPhysics(pendingContext?.targetText ?? targetText,ending);
                 const modelEvidence = model ? {parameters:model.parameters,conditions:model.conditions} : null;
                 return { raw: null, schema: null, warnings: [{...warning,input:text,...(modelEvidence ? {modelEvidence} : {}),
-                    ...(setting ? {setting:{...setting,outcome:state}} : {})}], nonPhysical: false, timeline,
+                    ...(setting ? {setting:settingAtState(setting,state)} : {})}], nonPhysical: false, timeline,
                     ending: ending && {...ending,status:'unrealized',...(model?.params ? {label:model.label,conditions:[]} : {})}, ...subject };
             }
             const assessmentText = feat?.assessmentText ?? prepared.text;
             const measuredSetting = setting?.outcome === 'actual' ? boundEndingEnergy(assessmentText,feat).value : '';
-            if (setting && !measuredSetting && cosmicTableKey(assessmentText) !== 'infinite') {
-                return {raw:null,schema:null,timeline,warnings:[{code:'setting_reference',target:setting.target,setting,
-                    message:'高阶设定参考 · 层级待确认。请查看作用对象、实际结果和出处所需条件。'}],nonPhysical:false};
+            if (setting && !measuredSetting && (setting.example ? !setting.r1 : cosmicTableKey(assessmentText) !== 'infinite')) {
+                const message = setting.example ? (setting.rank ? '仅作设定参考，焦耳值留空。' : '层级待确认。'+setting.reason) :
+                    '高阶设定参考 · 层级待确认。请查看作用对象、实际结果和出处所需条件。';
+                return {raw:null,schema:null,timeline,warnings:[{code:'setting_reference',target:setting.target,setting,message}],
+                    nonPhysical:false,...(setting.example ? {target:setting.target,action:setting.action} : {})};
             }
             const conceptual = detectConceptualAbility(assessmentText);
             if (conceptual) return { raw: null, schema: null, warnings: [conceptual], nonPhysical: true };
-            const context = resolveAssessmentTarget(stripCityLocation(assessmentText), chosenMethod);
-            const scope = inspectParameterScope(context.targetText,chosenMethod);
+            const selected = motion && physicalAction(assessmentText);
+            const role = selected === 'impact' ? impactRoles(assessmentText) :
+                selected === 'conversion' ? conversionRoles(assessmentText) : null;
+            if (role) {
+                subject.target = role.target;
+                subject.action = role.action;
+                timeline ??= {text,state,records:[],conditions:[]};
+                Object.assign(timeline,subject);
+                if (!timeline.count && modelAttack && metricExact(modelAttack.count)) {
+                    Object.assign(timeline,{count:modelAttack.counts[0].label,countNumber:modelAttack.count.min,countPhase:'攻击'});
+                }
+                if (!timeline.count && /^(?:实测|实际)?一击/.test(assessmentText)) {
+                    Object.assign(timeline,{count:'一击',countNumber:1,countPhase:'攻击'});
+                }
+            }
+            const context = role ? {targetText:assessmentText} : resolveAssessmentTarget(stripCityLocation(assessmentText), chosenMethod);
+            const scope = role ? {} : inspectParameterScope(context.targetText,chosenMethod);
             if (!context.blockingWarning) context.blockingWarning = scope.warning;
             const selectedCues = feat?.excluded && !feat.performed?.endsWith('击') ?
                 cues.filter(record=>!record.clause.normalize('NFKC').includes(feat.excluded)) : cues;
-            let ending = selectedCues.length ? resolveEnding(text,context,selectedCues,feat) : null;
+            let ending = !role && selectedCues.length ? resolveEnding(text,context,selectedCues,feat) : null;
             if (ending && context.blockingWarning?.code === 'missing_surface_model') ending.legacySurface = true;
             if (ending?.legacySurface && (ending.label === '多种破坏终态' || ending.label === '整体汽化' || ending.label === '整体熔化')) {
                 context.blockingWarning = null;
@@ -4080,7 +5315,7 @@
 
             const applicableContext = !context.solarMethod && !context.galaxy &&
                 (!context.blockingWarning || ['missing_surface_model','parameter_pending'].includes(context.blockingWarning.code));
-            const model = !exactTable && applicableContext ? inspectExplicitPhysics(context.targetText,ending) : null;
+            const model = !role && !exactTable && applicableContext ? inspectExplicitPhysics(context.targetText,ending) : null;
             if (model) {
                 if (model.params && !ending?.energy.conflict) {
                     context.blockingWarning = null;
@@ -4097,12 +5332,15 @@
                 context.blockingWarning = (surface && !ending.energy.conflict && findSurfaceWithoutModel('地球表面')) ||
                     {code:'ending_pending',message:ending.label + '。' + ending.message};
             }
-            const parsed = parseAssessment({ ...context, cityScope: scope.city, building:scope.building,
+            if (!role && !ending && /消失|归零/.test(assessmentText) && !/摧毁|毁灭|蒸发|汽化/.test(assessmentText) &&
+                !EXPRESSED_FEAT_ENERGY.test(assessmentText))
+                context.blockingWarning = {code:'missing_model_input',message:'消失或归零的机制与范围待确认，请补充实际变化和受影响质量。'};
+            const parsed = parseAssessment({ ...context, role, cityScope: scope.city, building:scope.building,
                 ending, explicitPhysics:model, declaredJoules:measuredSetting });
             const { raw } = parsed;
             if (parsed.warning) {
                 if (parsed.warning.code === 'reference_only' && parsed.warning.setting)
-                    parsed.warning.setting = {...parsed.warning.setting,evidence:text.trim()};
+                    parsed.warning.setting = {...(setting?.r1 ? setting : parsed.warning.setting),evidence:text.trim()};
                 if (ending?.status === 'physical_reference') ending = {...ending,status:'pending'};
                 if (ending?.status === 'binding') ending = {...ending,status:'pending',message:parsed.warning.message};
                 return { raw, schema: null, warnings: [parsed.warning], nonPhysical: false, timeline, ending, ...subject };
@@ -4381,9 +5619,13 @@
             return evaluateText(text).raw;
         }
 
-        function parseAssessment({ targetText, blockingWarning, solarMethod, galaxy, cityScope, building, ending, explicitPhysics, declaredJoules }) {
+        function parseAssessment({ targetText, role, blockingWarning, solarMethod, galaxy, cityScope, building, ending, explicitPhysics, declaredJoules }) {
             if (!targetText) return { raw: null, warning: null };
-            const parsers = [
+            // 已确定动作的事件只走明示值及所选物理模型，缺参时不再回退到受击天体。
+            const parsers = role ? [
+                {fn:matchDirectEnergy,confidence:99},
+                role.kind==='impact' ? {fn:matchKinetic,confidence:90} : {fn:matchAnnihilation,confidence:95},
+            ] : [
                 { fn: matchDirectEnergy, confidence: 99 },
                 { fn: matchExplicitPhysics, confidence: 85 },
                 { fn: matchScopedCity, confidence: 65 },
@@ -4393,7 +5635,6 @@
                 { fn: matchCluster, confidence: 80 },
                 { fn: matchSolarSystem, confidence: 80 },
                 { fn: matchCelestial, confidence: 92 },
-                { fn: matchAnnihilation, confidence: 95 },
                 { fn: matchKinetic, confidence: 90 },
                 { fn: matchVoid, confidence: 85 },
                 { fn: analyzeDestruction, confidence: null }, // 自带置信度
@@ -4406,7 +5647,11 @@
                 if (blockingWarning && fn !== matchDirectEnergy) return { raw: null, warning: blockingWarning };
                 let result;
                 try {
-                    if (fn === matchDirectEnergy) result = fn(declaredJoules || (ending ? ending.energy.value :
+                    if (role) {
+                        result = fn === matchDirectEnergy ? declaredEventOutput(targetText) :
+                            role.warning ? {warning:role.warning} : fn(targetText,role);
+                        if (result?.calculationDetails) attachEventRoles(result,role);
+                    } else if (fn === matchDirectEnergy) result = fn(declaredJoules || (ending ? ending.energy.value :
                         explicitPhysics ? boundEndingEnergy(targetText).value : targetText));
                     else if (ending?.status === 'binding' && fn !== matchCelestial) continue;
                     else if (fn === matchExplicitPhysics) result = fn(explicitPhysics);
@@ -4416,9 +5661,14 @@
                     else if (fn === matchGalaxy) result = matchGalaxy(galaxy);
                     else if (fn === matchSolarSystem) result = fn(targetText, solarMethod);
                     else result = fn(targetText);
-                } catch (e) { continue; }
+                } catch (e) {
+                    if (role) return {raw:null,warning:outOfRangeWarning(role.target)};
+                    continue;
+                }
                 if (result?.warning) return { raw: null, warning: result.warning };
                 deferredWarning ??= result?.deferredWarning ?? null;
+                if (result && ['kinetic','mass_annihilation'].includes(result.modelId) && !(result.energy > 0))
+                    return {raw:null,warning:outOfRangeWarning(result.target+' · 模型结果下溢或无效')};
                 if (result && result.energy > 0) {
                     if (!Number.isFinite(result.energy)) return { raw: null, warning: outOfRangeWarning(result.target) };
                     if (result.confidence === undefined) result.confidence = confidence || 70;
@@ -4454,6 +5704,8 @@
         const perfInput = document.getElementById('perfInput');
         const suggestionsBox = document.getElementById('suggestionsBox');
         const perfSelectedIndicator = document.getElementById('perfSelectedIndicator');
+        const PREVIEW_WAITING_HINT = '正在识别输入…';
+        const PRESET_SUGGESTION_HINT = '找到匹配条目，可从下拉建议中选择。';
         const STANDARD_EXAMPLES = new Set([
             '打爆太阳', '打爆木星',
             '打碎一块240*115*53mm大小的红砖', '打碎一栋30*30*30米写字楼',
@@ -4533,7 +5785,7 @@
             if (!knownCompletion) rows.push('<li>完成用时：未知</li>');
             const conditions = timeline.conditions.map(line=>'<p>能量条件：' +
                 escapeDetails(line) + '。这段能量描述仅作为条件记录。</p>').join('');
-            return '<section class="feat-time-basis"><b>表现与时间</b>' +
+            return scopeBasis(timeline.scopeEvidence)+'<section class="feat-time-basis"><b>表现与时间</b>' +
                 (includeSource ? '<p>原句：' + escapeDetails(timeline.text) + '</p>' : '') +
                 '<p>击数：' + escapeDetails(timeline.count ? timeline.count + '（' + timeline.countPhase + '）' : '原文未给出') + '</p>'+
                 (includeSource && timeline.count && timeline.action && timeline.target ?
@@ -4628,6 +5880,9 @@
         }
 
         function renderAssessmentStatus(warning) {
+            const reference = document.getElementById('cityReference');
+            reference.hidden = true;
+            reference.innerHTML = '';
             const panel = document.getElementById('assessmentStatus');
             panel.innerHTML = '';
             panel.style.display = 'none';
@@ -4661,8 +5916,10 @@
                         conditions.map(condition => '<li>' + escapeDetails(condition) + '</li>').join('') + '</ul>');
                 } else if (!warning.timeline && !warning.setting) return;
             }
-            if (warning.setting)
-                appendFoldedScenario(panel,'详细依据 · 高阶设定参考',highSettingBasis(warning.setting));
+            if (warning.setting) {
+                const proof = appendFoldedScenario(panel,'详细依据 · 高阶设定参考',highSettingBasis(warning.setting));
+                if (warning.setting.example && !warning.setting.r1) proof.open = true;
+            }
             if (warning.timeline && warning.code !== 'feat_pending') {
                 appendFoldedScenario(panel, '详细依据 · 表现与时间', buildFeatTimeBasis(warning.timeline));
             }
@@ -4771,7 +6028,7 @@
                 button.addEventListener('click', () => {
                     if (perfInput.value.trim() !== inputText) return;
                     clearTimeout(debounceTimer);
-                    perfInput.value = clusterExample(name);
+                    setPerformanceInput(clusterExample(name));
                     runParse(perfInput.value, false);
                 });
                 container.appendChild(button);
@@ -4830,10 +6087,13 @@
             const row = tierData[Number(button.dataset.tierIndex)];
             if (!row) return;
             clearTimeout(debounceTimer);
-            perfInput.value = row.desc;
+            setPerformanceInput(row.desc);
             suggestionsBox.innerHTML = '';
             closeTierTable();
             selectPreset(row);
+            const resultCard = document.getElementById('resultCard');
+            resultCard.focus?.({ preventScroll: true });
+            resultCard.scrollIntoView?.({ block: 'start' });
         });
 
         // 显示完整量级表弹窗
@@ -4892,16 +6152,22 @@
             showCombatMetrics(null);
             const output = oneSecondOutput({schema,timeline});
             showOneSecondOutput(output);
+            if (timedDirectStrike(schema,timeline)) {
+                const duration = combatWindow(timeline);
+                const power = metricDivision(metricPoint(schema.reasoningChain.calculation.outputEnergy),duration);
+                if (power) document.getElementById('resultMetrics').innerHTML = assessmentRows([
+                    ['attack-duration','攻击用时',formatMetricBounds(duration,'秒')],['average-power','平均功率',formatMetricBounds(power,'W')]]);
+            }
             const solar = details?.solarSystemMethod;
             document.getElementById('resultTier').textContent = assessmentTierLabel(schema);
             const { action, target, modelId, physicalModel } = schema.interpretation;
             const table = modelId === 'preset';
             const supercluster = table && target === VIRGO_SUPERCLUSTER;
             const preset = table ? findExactNumericPreset(target) : null;
-            const tableSource = preset ? '来源：量级表 · 第 ' + (tierData.indexOf(preset) + 1) + ' 档' : '';
+            const tableSource = preset ? '表内基准 · 来源：量级表 · 第 ' + (tierData.indexOf(preset) + 1) + ' 档' : '';
             const scaleNote = supercluster ? tableSource : details?.scaleNote || displayedEvidence(schema).groundLabel;
-            document.getElementById('resultSource').textContent = scaleNote ? '' : tableSource ||
-                (modelId === 'direct_input' ? '来源：用户输入' : physicalModel ? '模型估算 · ' + formatGeneratedText(physicalModel) : '');
+            document.getElementById('resultSource').textContent = scaleNote ? EVIDENCE_LABELS[energyOrigin({schema})] : tableSource ||
+                (modelId === 'direct_input' ? '明示表现 · 来源：用户输入' : physicalModel ? '模型估算 · ' + formatGeneratedText(physicalModel) : EVIDENCE_LABELS[energyOrigin({schema})]);
             document.getElementById('resultSub').textContent =
                 `${action} · ${formatAssessmentText(schema, target)}${scaleNote ? ' · ' + scaleNote : ''}`;
             const { min, max } = schema.calculation.energyRange;
@@ -5241,7 +6507,7 @@
         }
 
         function blockingAssessmentWarning(warnings) {
-            return warnings.find(({ code, status }) => status === 'out_of_range' || [
+            return warnings.find(({ code, status }) => status === 'out_of_range' || status === 'invalid_energy' || [
                 'feat_pending', 'ending_pending', 'parameter_pending', 'missing_region_data', 'missing_system_model', 'missing_surface_model', 'missing_model_input', 'invalid_quantity',
                 'single_quantity_required', 'invalid_dimensions', 'invalid_grouped_energy', 'energy_bounds_pending', 'out_of_range', 'reference_only',
                 'setting_reference', 'solar_annihilation_ambiguous',
@@ -5273,6 +6539,7 @@
             document.getElementById('resultSource').textContent = '';
             document.getElementById('resultJoules').textContent = '';
             document.getElementById('resultRange').innerHTML = '';
+            document.getElementById('resultWarnings').innerHTML = '';
             document.getElementById('resultWarnings').classList.remove('visible');
             document.getElementById('detailsToggle').classList.remove('visible');
             document.getElementById('resultDetailsContent').innerHTML = '';
@@ -5297,6 +6564,7 @@
             document.getElementById('resultSource').textContent = '';
             document.getElementById('resultJoules').textContent = '';
             document.getElementById('resultRange').innerHTML = '<span style="color:#9ca3af;">本工具仅评定物理破坏能量，此类效果的强度需依据作品设定另行判断，不属于可量化范畴</span>';
+            document.getElementById('resultWarnings').innerHTML = '';
             document.getElementById('resultWarnings').classList.remove('visible');
             document.getElementById('detailsToggle').classList.remove('visible');
             document.getElementById('resultDetailsContent').innerHTML = '';
@@ -5346,15 +6614,58 @@
         // 组字结束后再安排停输预览。
         let debounceTimer = null;
         let composingPerformance = false;
+        function resizePerformanceInput() {
+            if (!Number.isFinite(perfInput.scrollHeight)) return;
+            perfInput.style.height = 'auto';
+            const limit = Math.min(240, window.innerHeight * .34);
+            const height = Math.min(perfInput.scrollHeight, limit);
+            perfInput.style.height = height + 'px';
+            perfInput.style.overflowY = perfInput.scrollHeight > height ? 'auto' : 'hidden';
+        }
+
+        function setPerformanceInput(text) {
+            perfInput.value = text;
+            resizePerformanceInput();
+        }
+
+        const performanceEditor = document.getElementById('performanceEditor');
+        const expandedPerfInput = document.getElementById('expandedPerfInput');
+        const openPerformanceEditor = document.getElementById('openPerformanceEditor');
+        function fitPerformanceEditor() {
+            if (performanceEditor.open) {
+                performanceEditor.style.setProperty('--editor-height',
+                    Math.floor(window.visualViewport?.height ?? window.innerHeight) + 'px');
+            }
+        }
+        openPerformanceEditor.addEventListener('click', () => {
+            expandedPerfInput.value = perfInput.value;
+            performanceEditor.showModal();
+            fitPerformanceEditor();
+            expandedPerfInput.focus();
+            expandedPerfInput.setSelectionRange(perfInput.selectionStart, perfInput.selectionEnd);
+        });
+        document.getElementById('cancelPerformanceEditor').addEventListener('click', () => performanceEditor.close());
+        document.getElementById('finishPerformanceEditor').addEventListener('click', () => {
+            performanceEditor.close();
+            if (expandedPerfInput.value !== perfInput.value) {
+                setPerformanceInput(expandedPerfInput.value);
+                schedulePerformancePreview();
+            }
+        });
+        performanceEditor.addEventListener('close', () => openPerformanceEditor.focus());
+        window.visualViewport?.addEventListener('resize', fitPerformanceEditor);
+        window.addEventListener?.('resize', resizePerformanceInput);
+
         function schedulePerformancePreview(event) {
+            resizePerformanceInput();
             clearTimeout(debounceTimer);
+            const rawValue = perfInput.value;
+            const waiting = rawValue.trim() && !composingPerformance && !event?.isComposing;
             selectedResult = null;
-            clearAssessmentDisplay('', '');
+            clearAssessmentDisplay('', waiting ? PREVIEW_WAITING_HINT : '');
             suggestionsBox.innerHTML = '';
             suggestionsBox.style.display = 'none';
-            const rawValue = perfInput.value;
-            if (!rawValue.trim() || composingPerformance || event?.isComposing) return;
-            debounceTimer = setTimeout(() => runParse(rawValue), 350);
+            if (waiting) debounceTimer = setTimeout(() => runParse(rawValue), 350);
         }
         perfInput.addEventListener('input', schedulePerformancePreview);
         perfInput.addEventListener('compositionstart', () => {
@@ -5376,6 +6687,7 @@
             const row = cosmicTableRow('infinite');
             if (warning.target === row.subTier) {
                 clearAssessmentDisplay(row.subTier, '量级表第 ' + (tierData.indexOf(row) + 1) + ' 档 · ' + warning.message);
+                if (warning.setting?.cell) document.getElementById('resultSource').textContent = '表内第 56 档 · '+exampleSource(warning.setting);
                 renderAssessmentStatus(warning);
                 renderSingleRules({warnings:[warning]});
             } else showWarning(warning.message);
@@ -5438,7 +6750,7 @@
                 div.addEventListener('click', () => {
                     if (perfInput.value.trim() !== text) return;
                     clearTimeout(debounceTimer);
-                    perfInput.value = match.desc;
+                    setPerformanceInput(match.desc);
                     if (match.cluster) runParse(match.desc, false);
                     else selectPreset(match, match.desc === text ? evaluated : undefined);
                 });
@@ -5467,8 +6779,18 @@
             clearTimeout(debounceTimer);
             selectedResult = null;
             const {timeline,ending} = evaluated;
-            if (ending || ['feat_pending', 'parameter_pending', 'setting_reference'].includes(warning.code)) {
-                clearAssessmentDisplay(ending?.legacySurface && warning.code === 'missing_surface_model' ? '⚠️' : '', warning.message);
+            if (warning.code === 'energy_bounds_pending') {
+                clearAssessmentDisplay('',warning.message);
+                if (warning.bounds) document.getElementById('resultSource').textContent = '明示表现 · 范围或界限';
+                if (warning.conversion) {
+                    document.getElementById('detailsToggle').classList.add('visible');
+                    document.getElementById('resultDetailsContent').innerHTML = '<p>原句：'+escapeDetails(text)+'</p><p>'+
+                        escapeDetails(warning.conversion)+'</p><p>上下限和区间保留原口径，不取中点。</p>';
+                }
+            } else if (ending || ['feat_pending', 'parameter_pending', 'setting_reference'].includes(warning.code)) {
+                clearAssessmentDisplay(warning.setting?.rank ?? (ending?.legacySurface && warning.code === 'missing_surface_model' ? '⚠️' : ''),warning.message);
+                if (warning.setting?.example) document.getElementById('resultSource').textContent = warning.setting.cell || warning.setting.lookup ?
+                    '设定参考 · '+exampleSource(warning.setting) : '设定参考 · 层级待确认';
                 renderAssessmentStatus({...warning,ending,timeline: warning.code === 'feat_pending' || timeline?.records.length ? timeline : null});
             } else if (warning.code === 'supercluster_scope') {
                 clearAssessmentDisplay('', warning.message);
@@ -5483,7 +6805,7 @@
                 showWarning(warning.message);
                 renderAssessmentStatus({...warning,timeline: timeline?.records.length ? timeline : null});
             }
-            showFeatTimeline(timeline);
+            showFeatTimeline(warning.setting?.example && !warning.setting.r1 ? null : timeline);
             showEnding(ending);
             renderGalaxyChoices(warning, text);
             renderClusterChoices(warning, text);
@@ -5496,17 +6818,49 @@
                 : [];
             showPresetSuggestions(matches, text, evaluated);
             renderSingleRules({...evaluated,warnings:[warning]});
+            if (renderCityReference(evaluated) && ending?.label === '整体汽化')
+                document.getElementById('resultSub').textContent = '已识别整体汽化。城市参数不足，可先查看表内参考。';
+        }
+
+        function renderCityReference(evaluated) {
+            const { target = '', action, timeline, warnings, ending, schema } = evaluated;
+            if (schema || timeline?.state !== 'actual' ||
+                !/^(?:整个|整座|一整座|一座|某座|某个)?城市[。！？!.]?$/.test(target.trim()) ||
+                !['蒸发','汽化','毁灭','摧毁','夷平','夷为平地'].includes(action) ||
+                warnings.some(warning => !['ending_pending','no_match'].includes(warning.code)) ||
+                ending?.energy?.notes?.length || ending?.energy?.conflict) return false;
+            const row = tierData.find(item => item.subTier === '标准爆城');
+            if (!Number.isFinite(row?.energy_j)) return false;
+            const panel = document.getElementById('cityReference');
+            panel.innerHTML = '<b>城市量级参考 · ' + escapeDetails(row.subTier) + '</b><p>' +
+                escapeDetails(formatUiEnergy(row.energy_j, 5)) +
+                ' · 默认采用表内基准</p><details><summary>参考依据</summary><p>原表条目：' +
+                escapeDetails(row.desc) +
+                '。原文只给出泛称城市，暂用这一档作尺度比较。该值不代表本次汽化或其他终态所需的能量。</p></details>';
+            panel.hidden = false;
+            return true;
         }
 
         function explicitModelRequest(text) {
             return /^(?:明确要求[：:，, ]*)?(?:请(?:求|帮我)?\s*)?(?:计算|估算|求出|求算)/.test(text);
         }
 
-        function showUnresolvedAssessment(text, warning) {
+        function showUnresolvedAssessment(text, evaluated) {
+            const modelRequest = explicitModelRequest(text);
+            const nextStep = text.includes('墙') && text.includes('厚') ? '请补充实际破坏面积或体积。' :
+                '请补充具体对象、受影响范围或已知数值及单位。';
+            const warning = (modelRequest ? '缺少适用模型或所需参数。' : '未能识别输入内容。') + nextStep;
+            suggestionsBox.innerHTML = '';
+            suggestionsBox.style.display = 'none';
             showWarning(warning);
-            if (explicitModelRequest(text)) {
+            if (modelRequest) {
                 renderAssessmentStatus({code:'model_request',input:text});
                 renderSingleRules({warnings:[{code:'model_request',message:warning}]});
+            }
+            if (renderCityReference(evaluated)) {
+                document.getElementById('resultSub').textContent = '已识别城市目标，以下提供表内量级参考。';
+                showFeatTimeline(evaluated.timeline);
+                renderSingleRules(evaluated);
             }
         }
 
@@ -5547,38 +6901,35 @@
                     if (['preset', 'galaxy_table_fraction'].includes(schema.interpretation.modelId)) showSelectedPresetIndicator(schema);
                     else perfSelectedIndicator.innerHTML =
                         `${escapeDetails(formatAssessmentText(schema, schema.explanation.inputInterpretation))} · ${formatUiEnergy(raw.energy)}` +
-                        `<br><span style="font-size:0.7rem;color:#a78bfa;">💡 未在预设列表中，已自动估算 · 置信度${{ high: '高', medium: '中', low: '低' }[schema.evaluation.confidence.level]}</span>`;
+                        `<br><span style="font-size:0.7rem;color:#a78bfa;">${schema.interpretation.modelId === 'direct_input' ? '原文明示 · 单位换算' : '💡 未在预设列表中，已自动估算 · 置信度' + ({ high: '高', medium: '中', low: '低' }[schema.evaluation.confidence.level])}</span>`;
                     perfSelectedIndicator.style.display = 'block';
                     displayResult(schema, warnings, null, evaluated.timeline, evaluated.ending);
                     if (namedModel && matches.length) showPresetSuggestions(matches, text, evaluated);
                     if (preserveInput && offerSuggestions) showOriginalTimeSuggestion(text, hasEnding);
                 } else {
                     selectedResult = null;
-                    if (explicitModelRequest(text)) {
-                        showUnresolvedAssessment(text, '缺少适用模型或所需参数。');
-                        suggestionsBox.style.display = 'none';
-                        return;
-                    }
-                    perfSelectedIndicator.style.display = 'none';
-                    suggestionsBox.innerHTML = '<div class="suggestion-item" style="color:#6b7280;cursor:default;">未找到匹配表现，也无法自动识别</div>';
-                    suggestionsBox.style.display = 'block';
+                    showUnresolvedAssessment(text, evaluated);
                 }
                 return;
             }
 
             showPresetSuggestions(matches, text, evaluated);
+            const status = document.getElementById('resultSub');
+            if (status.textContent === PREVIEW_WAITING_HINT) status.textContent = PRESET_SUGGESTION_HINT;
         }
 
         document.addEventListener('click', e => {
             if (!perfInput.contains(e.target) && !suggestionsBox.contains(e.target)) {
                 suggestionsBox.style.display = 'none';
+                const status = document.getElementById('resultSub');
+                if (status.textContent === PRESET_SUGGESTION_HINT) status.textContent = '已找到匹配条目。';
             }
         });
 
-        // 鼠标、触屏和回车统一走同一个评定入口。
+        // 保留回车评定，Shift+Enter 和全屏编辑可以换行。
         const evaluateButton = document.getElementById('btnEvaluate');
         perfInput.addEventListener('keydown', event => {
-            if (event.key !== 'Enter' || composingPerformance || event.isComposing || event.keyCode === 229) return;
+            if (event.key !== 'Enter' || event.shiftKey || composingPerformance || event.isComposing || event.keyCode === 229) return;
             event.preventDefault();
             evaluateButton.click();
         });
@@ -5618,7 +6969,7 @@
             } else {
                 const warning = blockingAssessmentWarning(warnings);
                 if (warning) showAssessmentWarning(warning, text, evaluated);
-                else showUnresolvedAssessment(text, '未能识别输入内容，请换一种描述方式，或从下拉建议中选择');
+                else showUnresolvedAssessment(text, evaluated);
             }
         });
 
@@ -5639,17 +6990,22 @@
             const values = metrics?.values ?? {};
             const interpretation = schema?.interpretation;
             const direct = interpretation?.modelId === 'direct_input';
+            const subjectText = assessed.scope?.selected ?? text;
             const count = values.count ?? (timeline?.countNumber ? metricPoint(timeline.countNumber) :
-                direct && /^一击(?:的)?\s*(?:等效|实测能量|实际能量|能量)/.test(text) ? metricPoint(1) : null);
+                (direct || warning?.bounds) && /^一击(?:的)?\s*(?:等效|实测能量|实际能量|能量)/.test(subjectText) ? metricPoint(1) : null);
             const accounting = schema?.reasoningChain.calculation.details?.energyAccounting;
+            const roles = schema?.reasoningChain.calculation.details?.eventRoles;
             const strikeScoped = !!schema && !accounting && count?.min === 1 && metricExact(count);
             const estimate = schema?.reasoningChain.calculation.outputEnergy;
-            const single = values.each ?? (strikeScoped ? (direct ? metricPoint(estimate) : schema.calculation.energyRange) : null);
+            const single = values.each ?? (warning?.bounds && metricExact(count) && count.min === 1 ? warning.bounds : null) ?? (strikeScoped ? (direct ? metricPoint(estimate) : schema.calculation.energyRange) : null);
             const singleTier = strikeScoped ? assessmentTierLabel(schema) :
                 metricExact(single) ? classifyTier(single.min).subTier : '';
             const target = ending?.target ?? assessed.target ?? metrics?.target ?? timeline?.target ??
                 (direct ? null : interpretation?.target) ?? warnings[0]?.target;
-            const comparisonStatus = metrics ? (metrics.state === 'actual' ? '实际表现 · 已记录攻击' : METRIC_STATE[metrics.state]) :
+            const plainEnergy = !count && !metrics && !timeline?.target &&
+                (direct || warning?.bounds) && energyReading(subjectText).bounds;
+            const example = warning?.setting?.example ? warning.setting : null;
+            const comparisonStatus = example ? exampleState(example) : metrics ? (metrics.state === 'actual' ? '实际表现 · 已记录攻击' : METRIC_STATE[metrics.state]) :
                 timeline ? summarizeFeatTime(timeline) : nonPhysical ? '非物理能力' :
                 warning?.code === 'reference_only' ? '表内参考 · '+warning.target :
                 warning?.setting ? '高阶设定参考 · '+SETTING_STATE[warning.setting.outcome] :
@@ -5661,28 +7017,49 @@
                 '<p>'+escapeDetails('整体模型参考 · '+reference.interpretation.physicalModel+' · '+
                     formatUiEnergy(reference.reasoningChain.calculation.outputEnergy))+'</p>' : '';
             const schemaBasis = !schema ? '' : direct ?
-                '<p>评定口径 · 原文明示焦耳</p>'+buildParameterDetails(schema.reasoningChain.calculation) :
+                '<p>评定口径 · 原文明示焦耳或 TNT 当量</p>'+buildParameterDetails(schema.reasoningChain.calculation) :
                 interpretation.modelId === 'preset' ? buildTableBasisHtml(schema) : buildDetailsHtml(schema);
             const basis = metrics ? buildCombatBasis(metrics) :
+                (warning?.conversion ? '<p>'+escapeDetails(warning.conversion)+'</p>' : '')+
                 '<p>原句：'+escapeDetails(text)+'</p>' + buildFeatTimeBasis(timeline,false) +
                 buildEndingBasis(ending,schema?.interpretation.physicalModel) +
                 schemaBasis + (warning?.code === 'parameter_pending' ? parameterScopeBasis(warning) : '') +
                 (warning?.modelEvidence ? '<p>原文条件参数</p>'+parameterScopeBasis(warning.modelEvidence) : '') +
                 highSettingBasis(warning?.setting)+referenceLine;
+            const sourceKind = energyOrigin(assessed);
+            const active = sourceKind !== 'inactive';
+            const timeRows = additionalTimeRows(metrics);
             return {
-                status:comparisonStatus, issue, notes:metrics?.notes ?? [], target, terminal, duration, single, last:values.last,
-                count, rate:values.rate, power:values.power, adjustedRate:values.adjustedRate, total:values.total,
+                sourceKind,sourceLabel:EVIDENCE_LABELS[sourceKind],
+                ...(example ? {setting:example} : {}),
+                ...(sourceKind === 'model' ? {modelKey:interpretation.modelId+'|'+interpretation.physicalModel} : {}),
+                ...(timeRows.length ? {timeRows} : {}),
+                status:comparisonStatus, issue, notes:metrics?.notes ?? warnings.slice(1).filter(w=>w.code==='scope_note').map(w=>w.message), target, terminal, duration:active?duration:null, single, last:values.last,
+                count:active?count:null, rate:values.rate, power:direct && single && duration ? metricDivision(single,duration) : values.power, adjustedRate:values.adjustedRate, total:values.total,
+                ...(plainEnergy ? {plainEnergy} : {}),
                 singleTier, singleEstimate:strikeScoped && !metricExact(single) ? estimate : null,
                 lastTier:metricExact(values.last) ? classifyTier(values.last.min).subTier : '',
                 estimated:!strikeScoped && Number.isFinite(estimate) ? formatUiEnergy(estimate)+' · '+assessmentTierLabel(schema) : '',
                 basis,
-                ...(accounting ? {accounting,referenceEnergy:estimate} : {}),
+                ...(roles ? {roles} : {}),
+                ...(accounting ? {accounting,referenceEnergy:estimate,referenceBounds:schema.calculation.energyRange} : {}),
                 oneSecond:oneSecondOutput(assessed),
                 totalSource:values.reportedTotal ? '原文明示' : '',
             };
         }
 
         function comparisonSideHtml(result, provenance) {
+            if (result.setting) {
+                const s = result.setting;
+                return assessmentRows([
+                    ['status','表现状态',result.status],['source','参考来源',result.sourceLabel],
+                    ...exampleRows(s).filter(([key])=>key!=='setting-state'),
+                    ['terminal','原文动作',s.action || '待确认'],
+                ])+'<p class="pair-note">'+escapeDetails(s.reason)+'</p>'+
+                    '<details class="pair-basis"><summary>评定依据</summary><div>'+
+                    (provenance ? ruleBasis(provenance) : '')+result.basis+
+                    (result.notes.length ? stageEvidenceList(result.notes) : '')+'</div></details>';
+            }
             const single = result.single ? (result.singleEstimate !== null ? '约 '+formatUiEnergy(result.singleEstimate) +
                 '（范围 '+formatMetricBounds(result.single,'J')+'）' : formatMetricBounds(result.single,'J'))+
                 (result.singleTier?' · '+result.singleTier:'') :
@@ -5693,12 +7070,16 @@
             const seconds = oneSecondRows(result.oneSecond);
             return assessmentRows([
                 ['status','表现状态',result.status],
-                ...(result.target ? [['target','目标',result.target]] : []),
+                ['source','能量来源',result.sourceLabel],
+                ...(result.timeRows ?? []),
+                ...(result.roles?.kind === 'impact' ? [['body','撞击体',result.roles.body]] : []),
+                ...(result.roles?.scope ? [['scope','转化范围',result.roles.scope]] : []),
+                ...(result.target ? [['target',result.roles?.kind==='impact'?'受击目标':'目标',result.target]] : []),
                 ...(result.terminal ? [['terminal','动作或终态',result.terminal]] : []),
                 ['single',result.last ? '其余每击能量与量级' : '单击能量与量级',single],
                 ...(result.last ? [['last','最后一击能量与量级',formatMetricBounds(result.last,'J')+
                     (result.lastTier?' · '+result.lastTier:'')]] : []),
-                ...(result.estimated ? [['estimate',ENERGY_ACCOUNTING[result.accounting] ?? '原评定能量与量级',result.estimated]] : []),
+                ...(result.estimated ? [['estimate',result.plainEnergy ? '明示能量与量级' : ENERGY_ACCOUNTING[result.accounting] ?? '原评定能量与量级',result.estimated]] : []),
                 ['total','累计能量',total],
                 ['window','计时范围',window],
                 ...(seconds.length ? seconds : [['second','1 秒输出',result.oneSecond.reason]]),
@@ -5725,24 +7106,61 @@
             return '数值区间重叠，无法确定高低。';
         }
 
+        // 按指标比较。来源类别和计时窗口都相容时，才检查区间是否分离。
+        const EVIDENCE_LABELS = {explicit:'明示表现',model:'模型估算',table:'表内基准',projected:'条件推算',
+            pending:'归属待确认',inactive:'未列为实绩',setting:'设定参考'};
+        function energyOrigin({schema,metrics,timeline,warnings=[]}) {
+            const id = schema?.interpretation.modelId;
+            const state = metrics?.state ?? timeline?.state ?? warnings[0]?.outcome;
+            if (state && !['actual','cumulative'].includes(state)) return 'inactive';
+            if (id === 'preset' || id === 'galaxy_table_fraction' || warnings[0]?.code === 'reference_only') return 'table';
+            if (id && id !== 'direct_input') return 'model';
+            if (id === 'direct_input' || metrics || warnings[0]?.bounds) return 'explicit';
+            return warnings[0]?.setting ? 'setting' : 'pending';
+        }
+
+        function compatibleSource(a,b) {
+            return a.sourceKind === b.sourceKind &&
+                (a.sourceKind === 'explicit' || a.sourceKind === 'table' ||
+                 a.sourceKind === 'model' && a.modelKey === b.modelKey && a.accounting === b.accounting);
+        }
+
+        function compareEnergy(a,b,field,missing) {
+            if (!a[field] || !b[field]) return missing;
+            return compatibleSource(a,b) ? compareBounds(a[field],b[field]) : '来源或口径不同，仅并列展示。';
+        }
+
+        function compareSecond(a,b,kind) {
+            const left = a.oneSecond[kind], right = b.oneSecond[kind];
+            if (!left || !right) return kind === 'recorded' ?
+                '至少一侧缺少原文记录的 1 秒窗口与能量。' : '至少一侧缺少可持续一秒的推算条件。';
+            if (!compatibleSource(a,b)) return '来源或口径不同，仅并列展示。';
+            if (kind === 'recorded' && (!sameBounds(a.duration,b.duration) || !metricExact(a.duration)))
+                return '计时窗口不同或缺少确定的 1 秒窗口。';
+            return compareBounds(left.energy,right.energy);
+        }
+
         function compareTimedField(a,b,field) {
             if (a.duration && b.duration && !sameBounds(a.duration,b.duration)) return '计时窗口不同。';
             if (!a[field] || !b[field]) return '至少一侧缺少该项数据。';
             if (!metricExact(a.duration) || !metricExact(b.duration)) return '至少一侧缺少确定的计时窗口。';
-            return compareBounds(a[field],b[field]);
+            return compareEnergy(a,b,field,'至少一侧缺少该项数据。');
         }
 
         function pairComparisonHtml(a,b) {
             if (!a || !b) return '<p>评定两条表现后可逐项比较。</p>';
-            const seconds = Object.entries(SECOND_OUTPUT_LABELS).map(([kind,label])=>[kind,label,compareBounds(
-                a.oneSecond[kind]?.energy,b.oneSecond[kind]?.energy,
-                kind === 'recorded' ? '至少一侧缺少原文记录的 1 秒窗口与能量。' : '至少一侧缺少可持续一秒的推算条件。')]);
+            if (a.setting || b.setting) return assessmentRows([['source','比较口径','高阶设定仅并列展示，不按能量、功率或一秒输出比较。']]);
+            const seconds = Object.entries(SECOND_OUTPUT_LABELS).map(([kind,label])=>[kind,label,compareSecond(a,b,kind)]);
+            const crossSource = a.sourceKind !== b.sourceKind && [a,b].every(side=>
+                ['explicit','model','table'].includes(side.sourceKind) && (side.single || side.estimated || side.total || side.last));
             return assessmentRows([
-                ['single',a.last || b.last ? '单击能量（有末击区别时取其余各击）' : '单击能量',compareBounds(a.single,b.single,'至少一侧缺少同口径的单击能量。')],
-                ...(a.last || b.last ? [['last','最后一击能量',compareBounds(a.last,b.last,'至少一侧缺少最后一击能量。')]] : []),
+                ...(crossSource ? [['source','比较口径','来源或口径不同，仅并列展示。']] : []),
+                ...(a.plainEnergy && b.plainEnergy ? [['explicit','明示能量',compareBounds(a.plainEnergy,b.plainEnergy)]] : []),
+                ['single',a.last || b.last ? '单击能量（有末击区别时取其余各击）' : '单击能量',compareEnergy(a,b,'single','至少一侧缺少同口径的单击能量。')],
+                ...(a.last || b.last ? [['last','最后一击能量',compareEnergy(a,b,'last','至少一侧缺少最后一击能量。')]] : []),
                 ['total','累计能量',compareTimedField(a,b,'total')],
-                ...(a.accounting || b.accounting ? [['reference','模型参考逐项比较',a.accounting && a.accounting === b.accounting ?
-                    compareBounds(metricPoint(a.referenceEnergy),metricPoint(b.referenceEnergy)) : '缺少相同口径的模型参考。']] : []),
+                ...(a.accounting || b.accounting ? [['reference','模型参考逐项比较',a.accounting && compatibleSource(a,b) ?
+                    compareBounds(a.referenceBounds,b.referenceBounds) : '缺少相同口径的模型参考。']] : []),
                 ...seconds,
                 ...[['count','击数'],['rate','平均攻速'],['power','平均功率']].flatMap(([field,label])=>
                     a[field] || b[field] ? [[field,label,compareTimedField(a,b,field)]] : []),
@@ -5788,7 +7206,7 @@
 
         function stageClauses(text) {
             return text.split(/[。；;！？!?\n]+/).flatMap((paragraph,group)=>metricClauses(paragraph).map(source=>({
-                source,group,text:source.normalize('NFKC').replace(/(?<=\d),(?=\d)/g,''),
+                source,group,text:numericWidth(source),
             })));
         }
 
@@ -5810,9 +7228,11 @@
             let group = -1;
             let qualified = false;
             for (const [index,clause] of clauses.entries()) {
-                if (group !== clause.group) {group = clause.group; qualified = false;}
+                if (group !== clause.group) group = clause.group;
                 const actual = DECLARATION_ACTUAL.test(clause.text);
-                if (actual) qualified = false;
+                if (actual || ACTUAL_MARK.test(clause.text) && ATTACK_START.test(clause.text)) qualified = false;
+                const qualifier = clauseState(clause.text);
+                if (qualifier || DECLARATION_QUALIFIER.test(clause.text)) qualified = true;
                 const unqualified = clause.text.replace(DECLARATION_ACTUAL,'');
                 const report = unqualified.match(STAGE_REPORT);
                 const clock = unqualified.match(STAGE_CLOCK);
@@ -5822,12 +7242,14 @@
                         next?.group === group && DECLARATION_TAIL.test(next.text)) {
                         conditional.push({id,source:clause.source});
                     } else if (report) {
-                        reports.push({id,source:clause.source,above:report[2] ? parseMeasurementNumber(report[2]) : null,
-                            energy:metricEnergy(report[3])});
+                        const reading = energyReading(report[3]);
+                        reports.push({id,source:clause.source,conversion:reading.error ? numberProblem(reading.error) : conversionLine(reading),above:report[2] ? parseMeasurementNumber(report[2]) : null,
+                            energy:reading.bounds ?? null});
                     } else clocks.push({id,source:clause.source,duration:metricDuration(clock[1])});
                 } else {
-                    if (DECLARATION_QUALIFIER.test(clause.text)) qualified = true;
-                    body.push(clause);
+                    if (qualified && /(?:以上.{1,6}段|全程|整个过程|全过程)(?:的)?(?:总|累计|攻击|输出)/.test(clause.text)) {
+                        conditional.push({id,source:clause.source});
+                    } else body.push(clause);
                 }
             }
             return {reports,clocks,body,conditional};
@@ -5838,11 +7260,12 @@
             const {kind,assessed,view} = source.result;
             const field = reference[2];
             const model = field === '模型估值';
+            if (source.result.dependencyPending || source.scope === 'overlap') return null;
             const multiplier = field.endsWith('倍率');
             if (model) {
                 const schema = assessed.schema;
                 const energy = schema?.reasoningChain.calculation.outputEnergy;
-                return schema && !['direct_input','preset'].includes(schema.interpretation.modelId) &&
+                return schema && view.sourceKind === 'model' &&
                     Number.isFinite(energy) ? metricPoint(energy) : null;
             }
             if (kind !== 'output' || ['reference','overlap'].includes(source.scope)) return null;
@@ -5855,7 +7278,7 @@
 
         function stageEnergySource(assessed, view, body) {
             const {metrics,schema,timeline} = assessed;
-            if (schema?.reasoningChain.calculation.details?.energyAccounting) return null;
+            if (view.sourceKind !== 'explicit' || schema?.reasoningChain.calculation.details?.energyAccounting) return null;
             if (metrics?.values.total) return {energy:metrics.values.total,
                 label:metrics.values.reportedTotal ? '本段明示累计' : '本段逐击合计',complete:true};
             if (metrics) {
@@ -5864,7 +7287,7 @@
                 if (single && metrics.values.each) return {energy:metrics.values.each,label:'本段明示单击',complete:true};
                 return metrics.values.last ? {energy:metrics.values.last,label:'仅最后一击',complete:false} : null;
             }
-            const localEnergy = /^(?:(?:本段|该段|本阶段)(?:的)?(?:实际|实测)?|实际|实测)(?:等效)?(?:能量|输出)/.test(body);
+            const localEnergy = assessed.scope?.measured || /^(?:(?:本段|该段|本阶段)(?:的)?(?:实际|实测)?|实际|实测)(?:等效)?(?:能量|输出)/.test(body);
             if (schema?.interpretation.modelId === 'direct_input' &&
                 (localEnergy || view.count?.min === 1 || timeline?.state === 'actual' && assessed.target)) {
                 return {energy:metricPoint(schema.reasoningChain.calculation.outputEnergy),
@@ -5873,9 +7296,14 @@
             return null;
         }
 
-        function evaluateStage(clauses, lookup, original) {
-            const body = clauses.map(clause=>clause.source).join('，');
-            const timing = stageTimeEvidence(clauses);
+        function joinStageBody(clauses) {
+            return clauses.map(({source,group},i)=>(!i ? '' : clauses[i-1].group===group ? '，' : '；')+source).join('');
+        }
+
+        function evaluateStage(clauses, lookup, original, scope) {
+            const body = scope.raw;
+            if (scope.excluded.length) clauses = stageClauses(scope.selected);
+            const timing = scope.inactive ? [] : stageTimeEvidence(clauses);
             const lastOnly = clauses.some(({text})=>/^(?:恰好|正好|在|于|用时)?[^，]{0,20}(?:打出|挥出|轰出)(?:了)?最后一击$/.test(text));
             const oneStrike = lastOnly || clauses.some(({text})=>{
                 const match = text.match(METRIC_VOLLEY);
@@ -5886,6 +7314,7 @@
             let usesModel = false;
             const changes = new Map();
             const derived = clauses.flatMap(({source,text})=>{
+                if (scope.inactive) return [source];
                 const ref = text.match(STAGE_REFERENCE);
                 if (ref) {
                     const id = parseMeasurementNumber(ref[1]);
@@ -5917,7 +7346,11 @@
                 if (replacement !== source) changes.set(replacement,source);
                 return [replacement];
             });
-            const assessed = assessmentForPresentation(derived.join('，'));
+            // 阶段分句会移除问号。保留设定疑问，避免把询问当作确认的实绩。
+            const observationText = derived.join('，');
+            const question = !scope.excluded.length && /[?？]/.test(original) && /宇宙|世界|无限维度/.test(observationText);
+            const observation = assessmentForPresentation(observationText+(question?'？':''));
+            const assessed = scope.excluded.length ? applyEvidence(observation,scope) : observation;
             const metrics = assessed.metrics;
             if (metrics) {
                 metrics.input = original;
@@ -5928,13 +7361,14 @@
             const state = metrics?.state ?? assessed.timeline?.state ?? assessed.warnings[0]?.outcome ??
                 metricConfirmation(body,clauses.map(clause=>clause.text));
             const inactive = ['hypothetical','near','failed','ongoing','future','unverified'].includes(state);
-            const onlyTiming = timing.length && !metrics && !assessed.schema &&
+            const onlyTiming = timing.length && !metrics && !assessed.schema && !assessed.warnings[0]?.setting &&
                 (!assessed.target || assessed.target === '目标') &&
                 clauses.every(clause=>timing.some(record=>record.source === clause.source));
-            const output = !inactive && !problems.length && !usesModel ? stageEnergySource(assessed,view,body) : null;
+            const output = !inactive && !problems.length && !usesModel ? stageEnergySource(assessed,view,assessed.scope?.selected ?? body) : null;
+            if (output && assessed.scope?.uncertain) { output.complete=false; output.uncertain=true; }
             const model = assessed.schema && assessed.schema.interpretation.modelId !== 'direct_input';
             const setting = assessed.warnings[0]?.setting;
-            const modelReference = usesModel || (model || setting) && !onlyTiming;
+            const modelReference = usesModel || (model || setting || view.sourceKind === 'table') && !onlyTiming;
             const kind = inactive ? 'inactive' : onlyTiming ? 'timing' : problems.length ? 'unknown' :
                 output ? 'output' : modelReference ? 'reference' : 'unknown';
             if (output?.complete) {
@@ -5950,10 +7384,22 @@
                 view.estimated = '';
                 view.oneSecond = {reason:'本条状态未提供实绩输出。'};
             }
+            if (usesModel) {
+                view.sourceKind = 'model';
+                view.sourceLabel = '模型估算 · 跨段引用，仅作参考';
+                view.status = '模型引用 · 不计入实绩';
+                view.power = view.total = null;
+                view.basis = view.basis.replace(/平均功率 = 累计能量 ÷ 攻击用时。/g,'');
+                view.oneSecond = {reason:'模型参考不产生原文一秒实绩。'};
+                if (metrics) metrics.modelReference = true;
+            }
             if (kind === 'reference') view.basis += setting ? '<p>设定参考独立记录，未计入实绩合计。</p>' :
                 '<p>模型或表内参考 · 此估值单独列示。</p>';
             if (evidence.length) view.basis += '<p>跨段取值</p>'+stageEvidenceList(evidence);
             if (problems.length) {
+                view.sourceKind = 'pending';
+                view.sourceLabel = '引用待补';
+                view.status = '引用待补 · 请核对源段';
                 view.notes.push(...problems);
                 view.single = view.last = view.total = view.power = null;
                 view.estimated = '';
@@ -5966,8 +7412,8 @@
                 view.estimated = '';
             }
             const extraTime = metrics || onlyTiming ? timing : [];
-            if (extraTime.length) view.basis += '<p>时间归属</p>'+stageEvidenceList(extraTime.map(record=>record.label+' · '+record.source));
-            return {kind,state,assessed,view,output,timing};
+            if (extraTime.length && !metrics?.timing?.length) view.basis += '<p>时间归属</p>'+stageEvidenceList(extraTime.map(record=>record.label+' · '+record.source));
+            return {kind,state,assessed,view,output,timing,dependencyPending:problems.length>0};
         }
 
         // 引用用固定编号。缓存按原文与引用结果失效，避免编辑一段时重算独立阶段。
@@ -5984,7 +7430,8 @@
                 if (!draft || active.has(id)) return null;
                 active.add(id);
                 const {body,row} = draft;
-                const references = new Map(body.flatMap(({text})=>{
+                const scope = bindEvidence(joinStageBody(body));
+                const references = new Map((scope.inactive ? [] : scope.parts).flatMap(({text})=>{
                     const ref = text.match(STAGE_REFERENCE);
                     if (!ref) return [];
                     const number = parseMeasurementNumber(ref[1]);
@@ -5993,7 +7440,7 @@
                 const inputs = [...references].map(([number,source])=>[number,source?.version,source?.scope]);
                 const key = JSON.stringify([row.text,row.ready,inputs]);
                 if (row.cached?.key !== key) row.cached = {key,version:(row.cached?.version ?? 0)+1,result:row.ready && body.length ?
-                    evaluateStage(body,number=>references.get(number),row.text.trim()) : null};
+                    evaluateStage(body,number=>references.get(number),row.text.trim(),scope) : null};
                 const stage = {...draft,...row.cached,scope:row.scope};
                 active.delete(id);
                 resolved.set(id,stage);
@@ -6005,6 +7452,7 @@
         function addStageBounds(a,b) {
             const min = a.min + b.min;
             const max = a.max === null || b.max === null ? null : a.max + b.max;
+            if (min === max && (!metricExact(a) || !metricExact(b))) return null;
             return Number.isFinite(min) && (max === null || Number.isFinite(max)) ? {min,max} : null;
         }
 
@@ -6041,7 +7489,8 @@
                     continue;
                 }
                 timings.push(...(result?.timing ?? []).map(record=>({...record,id:row.id})));
-                const key = stageDuplicateKey(body);
+                const key = stageDuplicateKey(result?.assessed.scope?.excluded.length ?
+                    stageClauses(result.assessed.scope.selected) : body);
                 const duplicate = seen.get(key);
                 const repeat = body.length === 1 && body[0].text.match(STAGE_CONFIRMED_REPEAT);
                 const repeatId = repeat && parseMeasurementNumber(repeat[1]);
@@ -6055,10 +7504,10 @@
                     const reason = duplicate ? '与'+STAGE_LABEL(duplicate)+'原文相同，待确认是否独立' : '与其他阶段范围可能重叠';
                     overlap.push({id:row.id,reason});
                 } else if (!result?.output) {
-                    missing.push({id:row.id,reason:result ? '能量未知或口径待补' : '尚未评定'});
+                    missing.push({id:row.id,bounded:!!result?.assessed.warnings[0]?.bounds,reason:result?.assessed.warnings[0]?.bounds ? '本段仅给出界限，实绩合计待确认' : result ? '能量未知或口径待补' : '尚未评定'});
                 } else {
                     participants.push({id:row.id,...result.output,duration:result.view.duration});
-                    if (!result.output.complete) missing.push({id:row.id,reason:'其余各击能量待补'});
+                    if (!result.output.complete) missing.push({id:row.id,reason:result.output.uncertain ? '片段归属或重复范围待确认' : '其余各击能量待补'});
                     if (scope === 'auto') seen.set(key,row.id);
                 }
             }
@@ -6070,6 +7519,7 @@
             let status = overlap.length ? '范围待确认' : missing.length ? '部分合计' : known ? '合计完成' : '等待实绩';
             let total = status === '合计完成' ? known : null;
             const actualIds = [...new Set([...participants,...missing].map(item=>item.id))];
+            const pendingDependency = stages.some(stage=>stage.result?.dependencyPending && stage.scope!=='reference');
             let declaration = null;
             const outOfRange = participants.length && !known;
             if (outOfRange) {
@@ -6080,16 +7530,22 @@
                 const scopeMatches = report=>report.above === null || report.above === actualIds.length &&
                     (report.id === null || actualIds.every(id=>stages.findIndex(stage=>stage.row.id === id) <
                         stages.findIndex(stage=>stage.row.id === report.id)));
-                if (overlap.length || !reports.every(scopeMatches)) {
+                if (pendingDependency || participants.some(item=>item.uncertain) || overlap.length || !reports.every(scopeMatches)) {
                     status = '总量范围待确认';
                     total = null;
                     issues.push('请核对明示总量究竟涵盖哪些阶段，以及是否存在重复记录。');
                 } else if (missing.some(item=>item.reason === '尚未评定')) {
                     issues.push('阶段变更后请先评定该段，再核验明示总量。');
+                } else if (missing.some(item=>item.bounded)) {
+                    status = '总量范围待确认';
+                    total = null;
+                    issues.push('请先核对分段能量界限与全程声明的关系。');
                 } else if (!outOfRange) {
                     const combined = reports.reduce((value,report)=>value && report.energy ?
                         metricIntersection(value,report.energy) : null,{min:0,max:null});
-                    const verified = combined && reconcileStageTotal(combined,missing.length ?
+                    // 已发生且能量未知的其余输出不能按零计入。
+                    const noRoom = missing.length && known && combined?.max != null && combined.max <= known.min;
+                    const verified = combined && !noRoom && reconcileStageTotal(combined,missing.length ?
                         {min:known?.min ?? 0,max:null} : known);
                     if (!verified) {
                         status = '总量与明细冲突';
@@ -6099,17 +7555,23 @@
                         declaration = missing.length ? '采用明示全程总量，分段明细待补' : '明示全程总量与分段明细已对照，计一次';
                         total = verified;
                         status = missing.length ? '明示总量 · 明细待补' : '总量核验一致';
-                    } else issues.push('请为明示总量补充实际阶段及其范围。');
+                    } else if (!excluded.length && reports.every(item=>item.above===null)) {
+                    total = verified;
+                    declaration = '原文明示全程总量，未提供分段明细，单独列示。';
+                    status = '明示总量 · 独立声明';
+                } else issues.push('请为明示总量补充实际阶段及其范围。');
                 }
             }
             let duration = clocks.length ? clocks.reduce((value,clock)=>value && clock.duration ?
                 metricIntersection(value,clock.duration) : null,{min:0,max:null}) : null;
-            const minimum = sumStageBounds(participants.map(item=>metricPoint(item.duration?.min ?? 0)));
-            if (clocks.length && (!duration || duration.max !== null && minimum && duration.max < minimum.min)) {
+            const minimum = sumStageBounds(stages.filter(stage=>actualIds.includes(stage.row.id))
+                .map(stage=>metricPoint(stage.result?.view.duration?.min ?? 0)));
+            if (clocks.length && (!duration || duration.max !== null && (!minimum || duration.max < minimum.min))) {
                 duration = null;
                 issues.push('全程攻击时段无效或与分段用时冲突。');
             }
             const power = total ? metricDivision(total,duration) : null;
+            if (total && duration && !power) issues.push('全程平均功率超出可表示范围或缺少可确定的界限。');
             const oneSecond = oneSecondOutput({metrics:{state:'actual',input:'',values:{total,duration},
                 evidence:clocks.map(clock=>({field:'duration',clause:clock.source})),conflicts:[]}});
             return {participants,missing,excluded,overlap,timings,annotations,conditional,known,total,status,reports,clocks,declaration,duration,power,oneSecond,issues};
@@ -6125,7 +7587,7 @@
                 ...summary.missing.map(item=>STAGE_LABEL(item.id)+' · '+item.reason),
                 ...summary.overlap.map(item=>STAGE_LABEL(item.id)+' · '+item.reason),
                 ...summary.excluded.map(item=>STAGE_LABEL(item.id)+' · '+item.reason),
-                ...summary.reports.map(item=>'明示总量 · '+item.source),
+                ...summary.reports.map(item=>'明示总量 · '+item.source+' · '+item.conversion),
                 ...summary.clocks.map(item=>'攻击时段 · '+item.source),
                 ...summary.conditional.map(item=>'条件或转述 · 待证实 · '+item.source),
                 ...summary.timings.map(item=>(item.id ? STAGE_LABEL(item.id)+' · ' : '')+item.label+' · '+item.source),
@@ -6133,6 +7595,7 @@
             const evidence = stageEvidenceList(list);
             return assessmentRows([
                 ['status','核验状态',summary.status],
+                ...(summary.total || summary.known ? [['source','能量来源',summary.declaration ? '明示表现 · 全程声明' : '明示表现 · 已确认分段']] : []),
                 ...(summary.total ? [['total','过程总量',formatMetricBounds(summary.total,'J')]] : []),
                 ...(secondary ? [['known',summary.status === '总量与明细冲突' ? '已核对分段小计' : '已知部分合计',
                     formatMetricBounds(summary.known,'J')]] : []),
@@ -6429,8 +7892,8 @@
                     return null;
                 }
 
-        const EVALUATOR_VERSION = '2.5';
-        const EVALUATION_RULE_VERSION = '2.4.1-r3';
+        const EVALUATOR_VERSION = '2.6';
+        const EVALUATION_RULE_VERSION = '2.6 · 第二批 · 多元宇宙设定参考';
         const TIER_TABLE_VERSION = '第三版 · 现行 56 档 · R1';
 
         function ruleProvenance(assessed = {}, use = '') {
@@ -6451,8 +7914,12 @@
             } else if (metrics) {
                 methodId = 'combat_metrics';
                 methodLabel = '攻击统计 · 单击、累计、1 秒窗口分别记录';
+                if (metrics.modelReference) methodLabel = '跨段引用模型估算 · 仅作模型参考';
                 if (metricExact(metrics.values.each) || metricExact(metrics.values.last)) tableMode = '对明确的单击值落档';
                 if (!['actual','cumulative'].includes(metrics.state)) methodLabel += ' · '+(METRIC_STATE[metrics.state] ?? '待确认');
+            } else if (warning?.code === 'energy_bounds_pending') {
+                methodId = warning.code;
+                methodLabel = '原文明示范围 · 无精确落档';
             } else if (warning?.code === 'reference_only') {
                 methodId = 'reference_only';
                 methodLabel = '仅表内参考 · '+warning.target;
@@ -6460,6 +7927,7 @@
             } else if (warning?.setting) {
                 methodId = 'setting_reference';
                 methodLabel = '高阶设定参考 · '+SETTING_STATE[warning.setting.outcome];
+                if (warning.setting.example) tableMode = exampleSource(warning.setting)+' · 不作有限焦耳落档';
             } else {
                 methodId = assessed.nonPhysical ? 'conceptual' : warning?.code ?? 'pending';
                 methodLabel = timeline ? summarizeFeatTime(timeline) : assessed.nonPhysical ? '非物理能力' : '待补条件';
